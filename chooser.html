@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختار رياضتك | Sport Start</title>
+  <meta name="description" content="اختبار ذكي في 7 خطوات يساعدك تختار الرياضة المناسبة لهدفك وشخصيتك وميزانيتك، مع أفضل 3 رياضات ونسبة التوافق.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/extras.css">
+  <script>try{var t=JSON.parse(localStorage.getItem('ss_theme'));if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}var q=new URLSearchParams(location.search).get('lang');var l=q==='en'||q==='ar'?q:JSON.parse(localStorage.getItem('ss_lang'));if(l==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}else if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Sport Start الرئيسية">
+        <img class="brand-logo" src="assets/logo.svg" alt="شعار Sport Start">
+        <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+      </a>
+      <nav class="nav" id="mainNav" aria-label="القائمة الرئيسية">
+        <a href="index.html">الرئيسية</a>
+        <a href="sports.html">الرياضات</a>
+        <a href="chooser.html" class="active" aria-current="page">اختار رياضتك</a>
+        <a href="nutrition.html">التغذية</a>
+        <a href="workouts.html">التمارين</a>
+        <a href="gyms.html">النوادي</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="تبديل الوضع">☀️</button>
+        <button class="burger" id="burger" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">الرئيسية</a><span>/</span><span>اختار رياضتك</span></div>
+        <h1>رياضتك المناسبة <span class="gradient-text">على مقاسك</span></h1>
+        <p>7 أسئلة بسيطة عن هدفك وشخصيتك وإمكانياتك، وهنحسبلك نسبة التوافق مع 30 رياضة ونرشحلك أفضل 3.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="quiz-shell">
+          <div id="quizBox">
+            <div class="quiz-top">
+              <span class="q-info" id="qInfo">سؤال 1 من 7</span>
+              <div class="progress" role="progressbar" aria-label="تقدم الاختبار" aria-valuemin="1" aria-valuemax="7" id="qProgressWrap">
+                <div class="progress-fill" id="qProgress"></div>
+              </div>
+            </div>
+            <div id="quizSteps"></div>
+            <div class="quiz-nav">
+              <button class="btn btn-ghost" type="button" id="qBack" disabled>→ السابق</button>
+              <button class="btn btn-primary" type="button" id="qNext" disabled>التالي ←</button>
+            </div>
+          </div>
+
+          <div class="quiz-result" id="quizResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="info-strip">
+          <span>💡 <b>ملحوظة:</b> النتيجة استرشادية وبتعتمد على إجاباتك — استخدمها كنقطة بداية وقارن بين الرياضات في الدليل.</span>
+          <button class="link-more" type="button" data-ask="إزاي أختار رياضة مناسبة؟">اسأل الكوتش ←</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/logo.svg" alt="Sport Start">
+            <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+          </a>
+          <p>منصتك العربية المتكاملة لاختيار الرياضة المناسبة، التغذية الذكية، وخطط التمرين — مع كوتش ذكي في أي وقت.</p>
+        </div>
+        <div class="footer-col">
+          <h4>الموقع</h4>
+          <a href="index.html">الرئيسية</a>
+          <a href="sports.html">دليل الرياضات</a>
+          <a href="chooser.html">اختار رياضتك</a>
+          <a href="gyms.html">النوادي والجيمات</a>
+        </div>
+        <div class="footer-col">
+          <h4>الأدوات</h4>
+          <a href="nutrition.html#calculator">حاسبة السعرات</a>
+          <a href="nutrition.html#mealplan">مولّد النظام الغذائي</a>
+          <a href="workouts.html#generator">مولّد التمرين</a>
+          <a href="workouts.html#library">مكتبة التمارين</a>
+        </div>
+        <div class="footer-col">
+          <h4>ابدأ الآن</h4>
+          <a href="chooser.html">اختبار الرياضة</a>
+          <a href="nutrition.html">نظام غذائي</a>
+          <a href="workouts.html">خطة تمرين</a>
+          <button class="link-more" type="button" data-ask="ساعدني أبدأ">اسأل الكوتش</button>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Sport Start — كل الحقوق محفوظة.</span>
+        <span>المحتوى توعوي وليس بديلًا عن استشارة طبية متخصصة.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-en.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/chatbot.js"></script>
+  <script src="assets/js/chooser.js"></script>
+</body>
+</html>

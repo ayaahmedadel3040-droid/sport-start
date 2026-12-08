@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sport Start | ابدأ رحلتك الرياضية من هنا</title>
+  <meta name="description" content="Sport Start منصة رياضية متكاملة: دليل كل الرياضات، اختيار الرياضة المناسبة، حاسبة السعرات، نظام غذائي، خطط تمرين، نوادي وجيمات، وكوتش ذكي يجاوبك في أي وقت.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/extras.css">
+  <script>try{var t=JSON.parse(localStorage.getItem('ss_theme'));if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}var q=new URLSearchParams(location.search).get('lang');var l=q==='en'||q==='ar'?q:JSON.parse(localStorage.getItem('ss_lang'));if(l==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}else if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Sport Start الرئيسية">
+        <img class="brand-logo" src="assets/logo.svg" alt="شعار Sport Start">
+        <span class="brand-text">
+          <strong>Sport<span>Start</span></strong>
+          <small>ابدأ رياضتك</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="mainNav" aria-label="القائمة الرئيسية">
+        <a href="index.html" class="active" aria-current="page">الرئيسية</a>
+        <a href="sports.html">الرياضات</a>
+        <a href="chooser.html">اختار رياضتك</a>
+        <a href="nutrition.html">التغذية</a>
+        <a href="workouts.html">التمارين</a>
+        <a href="gyms.html">النوادي</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="تبديل الوضع">☀️</button>
+        <button class="burger" id="burger" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- الوسام -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="badge-pill"><span class="dot"></span> منصة رياضية متكاملة • عربي / إنجليزي</span>
+          <h1 class="hero-title" dir="ltr" lang="en">YOUR START.<br><span class="gradient-text">YOUR STRONGEST SELF.</span></h1>
+          <p class="hero-lead">
+            مش مهم تبدأ قوي… المهم تبدأ. خطوتك النهاردة هي أول الطريق لجسم أقوى وحياة أحسن — وإحنا معاك خطوة بخطوة.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="chooser.html">🎯 اختار رياضتك الآن</a>
+            <button class="btn btn-ghost" type="button" data-ask="ساعدني أختار رياضة مناسبة ليا">💬 اسأل الكوتش</button>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><b>30</b><span>رياضة مشروحة</span></div>
+            <div class="stat"><b>50+</b><span>تمرين جاهز</span></div>
+            <div class="stat"><b>38</b><span>صنف غذائي</span></div>
+            <div class="stat"><b>24/7</b><span>كوتش ذكي</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit">
+            <div class="orbit-inner">
+              <div class="hero-mark"><img src="assets/logo.svg" alt=""></div>
+            </div>
+          </div>
+          <div class="float-chip chip-1"><span class="fi">🔥</span><span><b>450+</b> سعرة/ساعة</span></div>
+          <div class="float-chip chip-2"><span class="fi">🥗</span><span>نظام غذائي <b>ذكي</b></span></div>
+          <div class="float-chip chip-3"><span class="fi">🏋️</span><span>خطة تمرين <b>مخصصة</b></span></div>
+          <div class="float-chip chip-4"><span class="fi">🤖</span><span>كوتش <b>24/7</b></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- أدوات سريعة -->
+    <section class="section tight">
+      <div class="container">
+        <div class="quick-tools reveal">
+          <a class="quick-tool" href="nutrition.html#calculator">
+            <span class="qt-icon">🧮</span>
+            <b>حاسبة السعرات</b>
+            <span>اعرف احتياجك اليومي والماكروز</span>
+          </a>
+          <a class="quick-tool" href="chooser.html">
+            <span class="qt-icon">🎯</span>
+            <b>اختار رياضتك</b>
+            <span>اختبار ذكي في 7 خطوات</span>
+          </a>
+          <a class="quick-tool" href="workouts.html#generator">
+            <span class="qt-icon">🏋️</span>
+            <b>مولّد التمرين</b>
+            <span>خطة أسبوعية حسب هدفك</span>
+          </a>
+          <a class="quick-tool" href="gyms.html">
+            <span class="qt-icon">📍</span>
+            <b>دليل النوادي</b>
+            <span>جيمات ونوادي حسب مدينتك</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- رياضات مشهورة -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">دليل الرياضات</span>
+            <h2 class="section-title">رياضات لكل هدف وكل مزاج</h2>
+            <p class="section-sub">من كرة القدم لليوغا، اعرف مميزات وعيوب كل رياضة، والمعدات، وحرق السعرات.</p>
+          </div>
+          <a class="link-more" href="sports.html">شوف كل الـ 30 رياضة ←</a>
+        </div>
+        <div class="grid grid-3" id="homeSports"></div>
+      </div>
+    </section>
+
+    <!-- المميزات -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">ليه Sport Start؟</span>
+            <h2 class="section-title">كل اللي تحتاجه في مكان واحد</h2>
+            <p class="section-sub">بدل ما تدوّر في عشر مواقع، لقيت منصة واحدة بتمشي معاك من الاختيار للتنفيذ.</p>
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <article class="card feature-card reveal">
+            <div class="icon-box">📚</div>
+            <h3>دليل رياضي شامل</h3>
+            <p>30 رياضة بشرح كامل: الفوائد، العيوب، العضلات، المعدات، السن المناسب، ونصائح البداية.</p>
+            <a class="link-more" href="sports.html">استكشف الرياضات ←</a>
+          </article>
+          <article class="card feature-card reveal">
+            <div class="icon-box">🎯</div>
+            <h3>اختيار ذكي للرياضة</h3>
+            <p>جاوب على 7 أسئلة عن هدفك وشخصيتك وميزانيتك، ونحسبلك نسبة التوافق مع كل رياضة.</p>
+            <a class="link-more" href="chooser.html">ابدأ الاختبار ←</a>
+          </article>
+          <article class="card feature-card reveal">
+            <div class="icon-box">🥗</div>
+            <h3>تغذية على مقاسك</h3>
+            <p>حاسبة سعرات دقيقة، ماكروز، ونظام غذائي يومي متكامل لخسارة أو زيادة الوزن.</p>
+            <a class="link-more" href="nutrition.html">احسب سعراتك ←</a>
+          </article>
+          <article class="card feature-card reveal">
+            <div class="icon-box">🏋️</div>
+            <h3>خطط تمرين جاهزة</h3>
+            <p>اختار هدفك ومستواك وعدد أيامك، ونطلّعلك تقسيم أسبوعي بتمارين مناسبة للمبتدئ والمتقدم.</p>
+            <a class="link-more" href="workouts.html">جهّز خطتك ←</a>
+          </article>
+          <article class="card feature-card reveal">
+            <div class="icon-box">🏟️</div>
+            <h3>نوادي وجيمات</h3>
+            <p>دليل قابل للبحث حسب المدينة والرياضة والسعر، وتقدر تضيف ناديك بنفسك.</p>
+            <a class="link-more" href="gyms.html">دوّر على نادي ←</a>
+          </article>
+          <article class="card feature-card reveal">
+            <div class="icon-box">🤖</div>
+            <h3>كوتش ذكي 24/7</h3>
+            <p>شات بوت عنده معلومات كل الرياضات والتغذية والتمارين — اسأله في أي وقت ومن أي صفحة.</p>
+            <button class="link-more" type="button" data-ask="قوليلي إمكانياتك">كلّم الكوتش ←</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- خطوات -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">رحلتك معانا</span>
+            <h2 class="section-title">3 خطوات وتبدأ صح</h2>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step-card reveal">
+            <div class="step-num">01</div>
+            <h3>اعرف نفسك</h3>
+            <p>حدد هدفك، وقتك، وميزانيتك. جاوب على اختبار بسيط وهنرتّب أولوياتك.</p>
+          </div>
+          <div class="step-card reveal">
+            <div class="step-num">02</div>
+            <h3>اختار خطتك</h3>
+            <p>نرشحلك رياضة بنسبة توافق، ونبني نظام غذائي وخطة تمرين مناسبة ليك.</p>
+          </div>
+          <div class="step-card reveal">
+            <div class="step-num">03</div>
+            <h3>ابدأ وتابع</h3>
+            <p>طبّق الخطة، احسب سعراتك، واسأل الكوتش عن أي حاجة بتقابلك في الطريق.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- التغذية -->
+    <section class="section">
+      <div class="container">
+        <div class="split-feature card">
+          <div class="split-copy">
+            <span class="eyebrow">تغذية ذكية</span>
+            <h2 class="section-title">نظامك الغذائي مبني على أرقامك، مش تخمين</h2>
+            <p class="section-sub">
+              بنحسب BMR و TDEE ومعامل نشاطك، وبعدها نوزّع البروتين والكارب والدهون على وجبات حقيقية
+              من مطبخنا العربي — فطار، غدا، عشا، وسناكس.
+            </p>
+            <div class="wrap-actions mt-2">
+              <a class="btn btn-primary" href="nutrition.html#calculator">احسب سعراتك</a>
+              <button class="btn btn-ghost" type="button" data-ask="إزاي أحسب السعرات؟">اسأل الكوتش</button>
+            </div>
+          </div>
+          <div class="mock-dash">
+            <div class="mock-head">
+              <b>خطتك اليومية</b>
+              <span class="tag accent">نموذج</span>
+            </div>
+            <div class="big-num">2,150 <small>سعرة / يوم</small></div>
+            <div class="macro-list">
+              <div class="macro">
+                <div class="macro-head"><span>بروتين</span><span>160 جم</span></div>
+                <div class="macro-bar"><div class="macro-fill p" style="width:86%"></div></div>
+              </div>
+              <div class="macro">
+                <div class="macro-head"><span>كاربوهيدرات</span><span>220 جم</span></div>
+                <div class="macro-bar"><div class="macro-fill c" style="width:70%"></div></div>
+              </div>
+              <div class="macro">
+                <div class="macro-head"><span>دهون</span><span>65 جم</span></div>
+                <div class="macro-bar"><div class="macro-fill f" style="width:55%"></div></div>
+              </div>
+            </div>
+            <div class="mock-meals">
+              <div><span>🍳 الفطار</span><b>480</b></div>
+              <div><span>🍗 الغدا</span><b>650</b></div>
+              <div><span>🥗 العشا</span><b>620</b></div>
+              <div><span>🍎 سناك</span><b>400</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- كوتش -->
+    <section class="section tight">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div class="cta-band-icon">🤖</div>
+          <div class="cta-band-copy">
+            <h2>محتار تسأل مين؟ كوتش ستارت معاك</h2>
+            <p>عنده معلومات كل الرياضات، السعرات، التغذية، التمارين، والإصابات. اسأله بالعربي وبأسلوبك.</p>
+            <div class="chat-suggest">
+              <button type="button" data-ask="إيه أفضل رياضة لخسارة الوزن؟">أفضل رياضة لخسارة الوزن</button>
+              <button type="button" data-ask="قوليلي عن السباحة">قوليلي عن السباحة</button>
+              <button type="button" data-ask="البروتين اليومي كام؟">البروتين اليومي</button>
+              <button type="button" data-ask="خطة تمارين للمبتدئين">خطة للمبتدئين</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="button" data-ask="أهلًا">💬 افتح المحادثة</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/logo.svg" alt="Sport Start">
+            <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+          </a>
+          <p>منصتك العربية المتكاملة لاختيار الرياضة المناسبة، التغذية الذكية، وخطط التمرين — مع كوتش ذكي في أي وقت.</p>
+        </div>
+        <div class="footer-col">
+          <h4>الموقع</h4>
+          <a href="index.html">الرئيسية</a>
+          <a href="sports.html">دليل الرياضات</a>
+          <a href="chooser.html">اختار رياضتك</a>
+          <a href="gyms.html">النوادي والجيمات</a>
+        </div>
+        <div class="footer-col">
+          <h4>الأدوات</h4>
+          <a href="nutrition.html#calculator">حاسبة السعرات</a>
+          <a href="nutrition.html#mealplan">مولّد النظام الغذائي</a>
+          <a href="workouts.html#generator">مولّد التمرين</a>
+          <a href="workouts.html#library">مكتبة التمارين</a>
+        </div>
+        <div class="footer-col">
+          <h4>ابدأ الآن</h4>
+          <a href="chooser.html">اختبار الرياضة</a>
+          <a href="nutrition.html">نظام غذائي</a>
+          <a href="workouts.html">خطة تمرين</a>
+          <button class="link-more" type="button" data-ask="ساعدني أبدأ">اسأل الكوتش</button>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Sport Start — كل الحقوق محفوظة.</span>
+        <span>المحتوى توعوي وليس بديلًا عن استشارة طبية متخصصة.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-en.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/chatbot.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

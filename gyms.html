@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>النوادي والجيمات | Sport Start</title>
+  <meta name="description" content="دليل النوادي والجيمات: ابحث حسب المدينة والرياضة والسعر، شوف المميزات، وأضف ناديك بنفسك.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/extras.css">
+  <script>try{var t=JSON.parse(localStorage.getItem('ss_theme'));if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}var q=new URLSearchParams(location.search).get('lang');var l=q==='en'||q==='ar'?q:JSON.parse(localStorage.getItem('ss_lang'));if(l==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}else if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Sport Start الرئيسية">
+        <img class="brand-logo" src="assets/logo.svg" alt="شعار Sport Start">
+        <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+      </a>
+      <nav class="nav" id="mainNav" aria-label="القائمة الرئيسية">
+        <a href="index.html">الرئيسية</a>
+        <a href="sports.html">الرياضات</a>
+        <a href="chooser.html">اختار رياضتك</a>
+        <a href="nutrition.html">التغذية</a>
+        <a href="workouts.html">التمارين</a>
+        <a href="gyms.html" class="active" aria-current="page">النوادي</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="تبديل الوضع">☀️</button>
+        <button class="burger" id="burger" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">الرئيسية</a><span>/</span><span>النوادي والجيمات</span></div>
+        <h1>لاقي <span class="gradient-text">ناديك</span> القريب منك</h1>
+        <p>دوّر حسب المدينة أو الرياضة أو السعر، شوف مميزات كل مكان، واتصل بيه مباشرة — وتقدر تضيف ناديك للدليل بنفسك.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="gyms-toolbar">
+          <div class="search-box">
+            <span class="s-icon">🔍</span>
+            <input type="search" id="gymSearch" placeholder="ابحث باسم النادي أو المنطقة..." aria-label="بحث في النوادي">
+          </div>
+          <select class="input" id="gymCity" aria-label="فلتر المدينة"><option value="all">كل المدن</option></select>
+          <select class="input" id="gymSport" aria-label="فلتر الرياضة"><option value="all">كل الرياضات</option></select>
+          <select class="input" id="gymSort" aria-label="ترتيب النوادي">
+            <option value="rating">الأعلى تقييمًا</option>
+            <option value="price">الأقل سعرًا</option>
+          </select>
+          <span class="gyms-count" id="gymCount"></span>
+        </div>
+
+        <div class="note-box gym-note">
+          <span class="ni">⚠️</span>
+          <div>بيانات النوادي الحالية <b>تجريبية للعرض فقط</b> وليست أسماء حقيقية. أكّد العنوان والسعر بالاتصال قبل الاشتراك، أو أضف ناديك الحقيقي من الفورم تحت.</div>
+        </div>
+
+        <div class="grid grid-3" id="gymsGrid"></div>
+        <div class="empty-state hidden" id="gymsEmpty" style="margin-top:16px">
+          <div class="es-icon">📍</div>
+          <b>مفيش نتائج مطابقة</b>
+          <span>جرّب تغيّر المدينة أو كلمة البحث، أو اضغط "كل المدن".</span>
+          <button class="btn btn-ghost btn-sm" type="button" id="resetGyms">إعادة ضبط الفلاتر</button>
+        </div>
+
+        <div class="add-gym-box" id="addGym">
+          <h3>🏟️ عندك نادي أو جيم؟ ضيفه للدليل</h3>
+          <p>البيانات بتتحفظ على جهازك وبتظهر فورًا في القائمة — ساعد غيرك يلاقي المكان المناسب.</p>
+          <form class="add-gym-form" id="addGymForm">
+            <div class="field">
+              <label for="gName">اسم النادي *</label>
+              <input class="input" type="text" id="gName" placeholder="مثال: نادي المدينة" required maxlength="60">
+            </div>
+            <div class="field">
+              <label for="gPhone">رقم التواصل</label>
+              <input class="input" type="tel" id="gPhone" placeholder="01xxxxxxxxx" maxlength="20">
+            </div>
+            <div class="field">
+              <label for="gCity">المدينة *</label>
+              <select class="input" id="gCity" required>
+                <option value="">اختار المدينة</option>
+                <option value="القاهرة">القاهرة</option><option value="الجيزة">الجيزة</option><option value="الإسكندرية">الإسكندرية</option>
+                <option value="المنصورة">المنصورة</option><option value="طنطا">طنطا</option><option value="أسيوط">أسيوط</option>
+                <option value="بورسعيد">بورسعيد</option><option value="الإسماعيلية">الإسماعيلية</option><option value="أسوان">أسوان</option><option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gArea">المنطقة</label>
+              <input class="input" type="text" id="gArea" placeholder="مثال: المعادي" maxlength="40">
+            </div>
+            <div class="field">
+              <label for="gSports">الرياضات المتاحة</label>
+              <input class="input" type="text" id="gSports" placeholder="جيم، سباحة، كرة قدم" maxlength="120">
+              <span class="hint">افصل بينهم بفاصلة</span>
+            </div>
+            <div class="field">
+              <label for="gPrice">سعر الاشتراك الشهري (جنيه) *</label>
+              <input class="input" type="number" id="gPrice" min="0" max="20000" step="50" placeholder="مثال: 700" required>
+            </div>
+            <div class="field full">
+              <label for="gFeatures">مميزات إضافية</label>
+              <input class="input" type="text" id="gFeatures" placeholder="مسبح، ساونا، مدربين، مواعيد مرنة" maxlength="160">
+            </div>
+            <button class="btn btn-primary full" type="submit">➕ أضف النادي للدليل</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div class="cta-band-icon">🤖</div>
+          <div class="cta-band-copy">
+            <h2>مش عارف تختار نادي إيه؟</h2>
+            <p>اسأل كوتش ستارت عن الفرق بين الاشتراك في الجيم والنادي، وإزاي تختار المكان المناسب لهدفك.</p>
+          </div>
+          <button class="btn btn-primary" type="button" data-ask="إزاي أختار جيم مناسب؟">💬 اسأل الكوتش</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/logo.svg" alt="Sport Start">
+            <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+          </a>
+          <p>منصتك العربية المتكاملة لاختيار الرياضة المناسبة، التغذية الذكية، وخطط التمرين — مع كوتش ذكي في أي وقت.</p>
+        </div>
+        <div class="footer-col">
+          <h4>الموقع</h4>
+          <a href="index.html">الرئيسية</a>
+          <a href="sports.html">دليل الرياضات</a>
+          <a href="chooser.html">اختار رياضتك</a>
+          <a href="gyms.html">النوادي والجيمات</a>
+        </div>
+        <div class="footer-col">
+          <h4>الأدوات</h4>
+          <a href="nutrition.html#calculator">حاسبة السعرات</a>
+          <a href="nutrition.html#mealplan">مولّد النظام الغذائي</a>
+          <a href="workouts.html#generator">مولّد التمرين</a>
+          <a href="workouts.html#library">مكتبة التمارين</a>
+        </div>
+        <div class="footer-col">
+          <h4>ابدأ الآن</h4>
+          <a href="chooser.html">اختبار الرياضة</a>
+          <a href="nutrition.html">نظام غذائي</a>
+          <a href="workouts.html">خطة تمرين</a>
+          <button class="link-more" type="button" data-ask="ساعدني أبدأ">اسأل الكوتش</button>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Sport Start — كل الحقوق محفوظة.</span>
+        <span>المحتوى توعوي وليس بديلًا عن استشارة طبية متخصصة.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-en.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/chatbot.js"></script>
+  <script src="assets/js/gyms.js"></script>
+</body>
+</html>

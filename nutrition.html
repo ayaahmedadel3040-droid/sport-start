@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التغذية وحاسبة السعرات | Sport Start</title>
+  <meta name="description" content="احسب احتياجك اليومي من السعرات والبروتين والكارب والدهون، واعمل نظام غذائي متكامل لخسارة أو زيادة الوزن من أطعمة حقيقية.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/extras.css">
+  <script>try{var t=JSON.parse(localStorage.getItem('ss_theme'));if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}var q=new URLSearchParams(location.search).get('lang');var l=q==='en'||q==='ar'?q:JSON.parse(localStorage.getItem('ss_lang'));if(l==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}else if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Sport Start الرئيسية">
+        <img class="brand-logo" src="assets/logo.svg" alt="شعار Sport Start">
+        <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+      </a>
+      <nav class="nav" id="mainNav" aria-label="القائمة الرئيسية">
+        <a href="index.html">الرئيسية</a>
+        <a href="sports.html">الرياضات</a>
+        <a href="chooser.html">اختار رياضتك</a>
+        <a href="nutrition.html" class="active" aria-current="page">التغذية</a>
+        <a href="workouts.html">التمارين</a>
+        <a href="gyms.html">النوادي</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="تبديل الوضع">☀️</button>
+        <button class="burger" id="burger" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">الرئيسية</a><span>/</span><span>التغذية</span></div>
+        <h1>تغذيتك <span class="gradient-text">على أرقامك</span></h1>
+        <p>احسب BMR و TDEE واحتياجك اليومي، واعرف ماكروزك بالجرام، وجرّب نظام غذائي يومي مبني على أطعمة حقيقية — لخسارة الوزن أو زيادته.</p>
+      </div>
+    </section>
+
+    <!-- الحاسبة -->
+    <section class="section tight" id="calculator">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">حاسبة السعرات</span>
+            <h2 class="section-title">اعرف احتياجك اليومي بالظبط</h2>
+            <p class="section-sub">كل الحسابات بتعتمد على معادلة Mifflin-St Jeor المعتمدة علميًا + معامل نشاطك.</p>
+          </div>
+        </div>
+
+        <div class="tool-layout">
+          <aside class="card tool-card">
+            <form id="calcForm">
+              <div class="field">
+                <label>النوع</label>
+                <div class="seg" id="sexSeg" role="group" aria-label="النوع">
+                  <button type="button" class="active" data-value="male">👨 رجل</button>
+                  <button type="button" data-value="female">👩 امرأة</button>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="calcAge">العمر (سنة)</label>
+                  <input class="input" type="number" id="calcAge" value="25" min="12" max="90" required>
+                </div>
+                <div class="field">
+                  <label for="calcHeight">الطول (سم)</label>
+                  <input class="input" type="number" id="calcHeight" value="175" min="120" max="230" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="calcWeight">الوزن (كجم)</label>
+                <input class="input" type="number" id="calcWeight" value="75" min="30" max="250" step="0.5" required>
+              </div>
+              <div class="field">
+                <label for="calcActivity">مستوى النشاط اليومي</label>
+                <select class="input" id="calcActivity">
+                  <option value="sedentary">قليل الحركة (شغل مكتبي)</option>
+                  <option value="light">نشاط خفيف (رياضة 1-3 أيام)</option>
+                  <option value="moderate" selected>نشاط متوسط (3-5 أيام)</option>
+                  <option value="active">نشاط عالي (6-7 أيام)</option>
+                  <option value="athlete">نشاط شديد / عمل بدني</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="calcGoal">هدفك</label>
+                <select class="input" id="calcGoal">
+                  <option value="-500">خسارة وزن سريعة (−500 سعرة)</option>
+                  <option value="-250">خسارة وزن تدريجية (−250 سعرة)</option>
+                  <option value="0" selected>الحفاظ على الوزن</option>
+                  <option value="300">زيادة وزن تدريجية (+300 سعرة)</option>
+                  <option value="500">تضخيم (+500 سعرة)</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">🧮 احسب احتياجي</button>
+            </form>
+          </aside>
+
+          <div class="card result-card" id="calcResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- مولّد النظام الغذائي -->
+    <section class="section print-keep" id="mealplan">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">نظام غذائي ذكي</span>
+            <h2 class="section-title">مولّد الوجبات اليومية</h2>
+            <p class="section-sub">اختار سعراتك وعدد وجباتك ونوع النظام، وهنجهزلك خطة يومية من أطعمة حقيقية — تقدر تبدّلها أو تطبعها.</p>
+          </div>
+        </div>
+
+        <div class="tool-layout">
+          <aside class="card tool-card">
+            <div class="field">
+              <label for="planCalories">السعرات المستهدفة في اليوم</label>
+              <input class="input" type="number" id="planCalories" value="2200" min="1000" max="5000" step="50">
+              <span class="hint">استخدم رقم الحاسبة اللي فوق، أو حدده يدويًا.</span>
+            </div>
+            <div class="field">
+              <label>عدد الوجبات</label>
+              <div class="seg" id="mealCountSeg" role="group" aria-label="عدد الوجبات">
+                <button type="button" data-value="3">3 وجبات</button>
+                <button type="button" class="active" data-value="4">4 وجبات</button>
+                <button type="button" data-value="5">5 وجبات</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="planPref">نوع النظام</label>
+              <select class="input" id="planPref">
+                <option value="balanced" selected>متوازن (كل حاجة)</option>
+                <option value="protein">بروتين عالي</option>
+                <option value="veg">نباتي</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-block" type="button" id="genPlan">🍽️ اعمل الخطة</button>
+            <button class="btn btn-ghost btn-block mt-1" type="button" id="swapPlan">🔄 بدّل الوجبات</button>
+            <div class="note-box mt-2">
+              <span class="ni">💡</span>
+              <div>الخطة تقديرية وبتحتاج تعديل حسب تفضيلاتك وحساسيتك الغذائية. لو عندك حالة صحية، استشير أخصائي تغذية.</div>
+            </div>
+          </aside>
+
+          <div class="card" id="mealPlanResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- أطعمة -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">مكتبة الأطعمة</span>
+            <h2 class="section-title">اعرف اللي بتاكله</h2>
+            <p class="section-sub">قيم تقريبية للسعرات والبروتين والكارب والدهون لكل حصة — من أطعمة المطبخ العربي.</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <span class="s-icon">🔍</span>
+            <input type="search" id="foodSearch" placeholder="ابحث عن طعام..." aria-label="بحث في الأطعمة">
+          </div>
+        </div>
+        <div class="chip-row mb-2" id="foodChips">
+          <button class="chip active" type="button" data-filter="all">الكل</button>
+          <button class="chip" type="button" data-filter="protein">بروتين عالي</button>
+          <button class="chip" type="button" data-filter="carb">كربوهيدرات</button>
+          <button class="chip" type="button" data-filter="fat">دهون صحية</button>
+          <button class="chip" type="button" data-filter="light">خفيف / ألياف</button>
+        </div>
+        <div class="food-grid" id="foodGrid"></div>
+      </div>
+    </section>
+
+    <!-- نصائح -->
+    <section class="section tight">
+      <div class="container">
+        <div class="grid grid-3">
+          <article class="card feature-card reveal">
+            <div class="icon-box">⏱️</div>
+            <h3>قبل التمرين</h3>
+            <p>كارب سهل الهضم + بروتين خفيف قبل 60-90 دقيقة: موز مع زبادي، أو توست مع جبنة قريش. تجنّب الوجبات الثقيلة.</p>
+          </article>
+          <article class="card feature-card reveal">
+            <div class="icon-box">🥩</div>
+            <h3>بعد التمرين</h3>
+            <p>بروتين 20-40 جم + كارب خلال ساعتين: فراخ مع أرز، أو مخفوق بروتين مع موز. الماء جزء أساسي من الاستشفاء.</p>
+          </article>
+          <article class="card feature-card reveal">
+            <div class="icon-box">🌿</div>
+            <h3>نظام نباتي</h3>
+            <p>ركّز على العدس، الفول، الحمص، التوفو، والمكسرات. اجمع البروتين النباتي مع فيتامين C لتحسين امتصاص الحديد.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div class="cta-band-icon">🤖</div>
+          <div class="cta-band-copy">
+            <h2>عايز نظام مخصص لحالتك؟</h2>
+            <p>اسأل كوتش ستارت عن البروتين، السعرات، أو وجبة معينة، وهيرد عليك من قاعدة بيانات التغذية.</p>
+          </div>
+          <button class="btn btn-primary" type="button" data-ask="نظام غذائي لخسارة الوزن">💬 اسأل الكوتش</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/logo.svg" alt="Sport Start">
+            <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+          </a>
+          <p>منصتك العربية المتكاملة لاختيار الرياضة المناسبة، التغذية الذكية، وخطط التمرين — مع كوتش ذكي في أي وقت.</p>
+        </div>
+        <div class="footer-col">
+          <h4>الموقع</h4>
+          <a href="index.html">الرئيسية</a>
+          <a href="sports.html">دليل الرياضات</a>
+          <a href="chooser.html">اختار رياضتك</a>
+          <a href="gyms.html">النوادي والجيمات</a>
+        </div>
+        <div class="footer-col">
+          <h4>الأدوات</h4>
+          <a href="nutrition.html#calculator">حاسبة السعرات</a>
+          <a href="nutrition.html#mealplan">مولّد النظام الغذائي</a>
+          <a href="workouts.html#generator">مولّد التمرين</a>
+          <a href="workouts.html#library">مكتبة التمارين</a>
+        </div>
+        <div class="footer-col">
+          <h4>ابدأ الآن</h4>
+          <a href="chooser.html">اختبار الرياضة</a>
+          <a href="nutrition.html">نظام غذائي</a>
+          <a href="workouts.html">خطة تمرين</a>
+          <button class="link-more" type="button" data-ask="ساعدني أبدأ">اسأل الكوتش</button>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Sport Start — كل الحقوق محفوظة.</span>
+        <span>المحتوى توعوي وليس بديلًا عن استشارة طبية متخصصة.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-en.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/chatbot.js"></script>
+  <script src="assets/js/nutrition.js"></script>
+</body>
+</html>
