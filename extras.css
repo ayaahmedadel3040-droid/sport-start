@@ -1,0 +1,194 @@
+/* =========================================================
+   Sport Start — صفحات إضافية (Home / Gyms / Extras)
+   ========================================================= */
+
+/* ميزة مقسومة (تغذية) */
+.split-feature {
+  display: grid;
+  grid-template-columns: 1.08fr .92fr;
+  gap: 40px;
+  align-items: center;
+  padding: 38px;
+  background: linear-gradient(120deg, rgba(198, 255, 61, .05), rgba(46, 230, 197, .03));
+}
+.split-copy .section-sub { max-width: none; margin-top: 12px; }
+.split-copy .section-title { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+
+.mock-dash {
+  background: var(--field-bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+}
+.mock-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: .9rem; }
+.mock-dash .big-num { font-size: 2.4rem; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mock-dash .big-num small { font-size: .72rem; }
+.mock-meals { margin-top: 14px; display: grid; gap: 6px; }
+.mock-meals > div {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: .82rem; padding: 8px 0; border-top: 1px dashed var(--line);
+}
+.mock-meals > div b { font-family: var(--font-display); color: var(--accent); }
+
+/* الخطوات */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.step-card {
+  padding: 28px; border: 1px solid var(--line); border-radius: 20px;
+  background: var(--field-bg); position: relative; overflow: hidden;
+  transition: transform .3s var(--ease), border-color .3s, background .3s;
+}
+.step-card:hover { transform: translateY(-4px); border-color: rgba(198, 255, 61, .3); }
+.step-num {
+  font-family: var(--font-display); font-size: 2.6rem; font-weight: 800;
+  color: transparent; -webkit-text-stroke: 1.4px var(--accent); opacity: .6;
+  line-height: 1; margin-bottom: 14px; letter-spacing: 1px;
+}
+.step-card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.step-card p { color: var(--muted); font-size: .86rem; }
+
+/* شريط الكوتش */
+.cta-band {
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  padding: 30px; border-radius: 24px;
+  background: linear-gradient(120deg, rgba(198, 255, 61, .12), rgba(46, 230, 197, .06));
+  border: 1px solid rgba(198, 255, 61, .25);
+  position: relative; overflow: hidden;
+}
+.cta-band::after {
+  content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(46, 230, 197, .2), transparent 70%);
+  inset-inline-end: -60px; top: -80px; pointer-events: none;
+}
+.cta-band-icon {
+  width: 68px; height: 68px; border-radius: 20px; display: grid; place-items: center;
+  font-size: 2rem; background: var(--grad-soft); border: 1px solid var(--line); flex-shrink: 0;
+}
+.cta-band-copy { flex: 1; min-width: 240px; position: relative; z-index: 1; }
+.cta-band-copy h2 { font-size: clamp(1.15rem, 2.4vw, 1.5rem); margin-bottom: 6px; }
+.cta-band-copy p { color: var(--muted); font-size: .88rem; max-width: 640px; }
+.chat-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chat-suggest button {
+  padding: 7px 12px; border-radius: 100px; border: 1px solid var(--line);
+  background: var(--field-bg); font-size: .76rem; font-weight: 700; color: var(--muted);
+  transition: .2s;
+}
+.chat-suggest button:hover { color: var(--accent); border-color: rgba(198, 255, 61, .4); }
+
+/* دليل النوادي */
+.gyms-toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 24px;
+}
+.gyms-toolbar .search-box { flex: 1 1 260px; }
+.gyms-toolbar select { width: auto; min-width: 140px; }
+.gyms-count { font-size: .82rem; color: var(--muted); }
+.gym-note { margin-bottom: 22px; }
+
+.add-gym-box {
+  border: 1px dashed var(--line-strong); border-radius: 18px; padding: 22px;
+  background: var(--field-bg); margin-top: 26px;
+}
+.add-gym-box h3 { font-size: 1.05rem; margin-bottom: 4px; }
+.add-gym-box p { color: var(--muted); font-size: .82rem; margin-bottom: 16px; }
+.add-gym-form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.add-gym-form .field { margin-bottom: 0; }
+.add-gym-form .full { grid-column: 1 / -1; }
+
+/* بطاقة خطة النظام الغذائي */
+.plan-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+/* تفاصيل خفيفة */
+.list-check { display: grid; gap: 8px; }
+.list-check li {
+  display: flex; gap: 9px; font-size: .86rem; color: var(--muted); line-height: 1.7;
+}
+.list-check li::before { content: "✓"; color: var(--accent); font-weight: 800; flex-shrink: 0; }
+
+.info-strip {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--field-bg); font-size: .82rem; color: var(--muted); margin-bottom: 22px;
+}
+
+/* أدوات مساعدة */
+.kbd {
+  font-family: var(--font-display); font-size: .74rem; padding: 2px 7px;
+  border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2);
+}
+.range-row { display: flex; align-items: center; gap: 12px; }
+.range-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+.range-val { font-family: var(--font-display); font-weight: 700; min-width: 62px; text-align: center; color: var(--accent); }
+
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.ex-card {
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+  background: var(--field-bg); transition: border-color .2s, transform .2s;
+}
+.ex-card:hover { border-color: rgba(46, 230, 197, .35); transform: translateY(-2px); }
+.ex-card .ex-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.ex-card b { font-size: .88rem; }
+.ex-card .ex-tag {
+  font-size: .62rem; padding: 2px 7px; border-radius: 5px; font-weight: 700;
+  background: var(--grad-soft); color: var(--accent); border: 1px solid rgba(198, 255, 61, .2);
+  white-space: nowrap;
+}
+.ex-card .ex-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: .72rem; color: var(--muted); }
+.ex-card p { font-size: .74rem; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+
+/* مكتبة الأطعمة */
+.food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
+.food-card {
+  border: 1px solid var(--line); border-radius: 15px; background: var(--field-bg);
+  padding: 15px; transition: border-color .2s, transform .2s;
+}
+.food-card:hover { border-color: rgba(46, 230, 197, .35); transform: translateY(-2px); }
+.food-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.food-top b { font-size: .9rem; }
+.food-cal { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: .98rem; }
+.food-serving { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+.food-macros {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 9px;
+  font-size: .72rem; color: var(--muted); font-family: var(--font-display);
+}
+.food-macros i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-inline-end: 3px; }
+.food-macros i.p { background: #7dff9b; }
+.food-macros i.c { background: #38bdf8; }
+.food-macros i.f { background: #ffd166; }
+.food-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* طباعة الخطة */
+.print-only { display: none; }
+@media print {
+  body.print-mode main > section:not(.print-keep) { display: none !important; }
+  body.print-mode .print-keep .tool-card { display: none !important; }
+  body.print-mode .print-keep .tool-layout { display: block !important; }
+  body.print-mode .print-keep .section-head { display: none !important; }
+  body.print-mode .print-keep .result-card { border: 0 !important; padding: 0 !important; }
+  body.print-mode .print-only {
+    display: flex !important; justify-content: space-between; align-items: center; gap: 10px;
+    border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 18px;
+  }
+  body.print-mode .print-brand b { font-size: 1.35rem; }
+  body.print-mode .print-brand span { font-size: .9rem; color: #444; }
+  body.print-mode .plan-actions { display: none !important; }
+}
+
+/* حقول الحاسبة */
+.calc-result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.calc-result-head .big-num small { display: block; margin-top: 4px; }
+.result-badge {
+  font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 8px;
+  border: 1px solid rgba(198, 255, 61, .3); background: rgba(198, 255, 61, .08); color: var(--accent);
+}
+
+@media (max-width: 960px) {
+  .split-feature { grid-template-columns: 1fr; gap: 26px; padding: 26px; }
+  .steps { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  .add-gym-form { grid-template-columns: 1fr; }
+  .cta-band { padding: 22px; gap: 16px; }
+  .cta-band-icon { width: 54px; height: 54px; font-size: 1.6rem; border-radius: 16px; }
+  .cta-band > .btn { width: 100%; }
+  .gyms-toolbar select { flex: 1; min-width: 120px; }
+}
