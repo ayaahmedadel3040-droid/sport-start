@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sport Start logo">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101a2e"/>
+      <stop offset="1" stop-color="#060a13"/>
+    </linearGradient>
+    <linearGradient id="energy" x1="120" y1="120" x2="410" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d7ff4d"/>
+      <stop offset=".45" stop-color="#7dff9b"/>
+      <stop offset="1" stop-color="#2ee6c5"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="20" y="20" width="472" height="472" rx="136" fill="url(#tile)"/>
+  <rect x="20" y="20" width="472" height="472" rx="136" fill="none" stroke="url(#energy)" stroke-opacity=".45" stroke-width="6"/>
+
+  <!-- track / S swoosh -->
+  <path d="M336 152C306 120 250 116 214 140c-36 24-31 66 5 90 36 24 84 24 116 50 32 26 27 72-11 94-38 22-96 16-126-12"
+        fill="none" stroke="url(#energy)" stroke-width="46" stroke-linecap="round" filter="url(#glow)"/>
+</svg>
