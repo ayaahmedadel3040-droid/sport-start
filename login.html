@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>تسجيل الدخول | Sport Start</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/db.js"></script>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background:#111; color:#f5f5f5; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; }
     .box { background:#1c1c1c; padding:28px; border-radius:14px; width:90%; max-width:360px; box-shadow:0 4px 20px rgba(0,0,0,.4); }
@@ -32,18 +31,22 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://xpcmgkjsvnogrrsbjwyj.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_uOJUKCo9OOPsl_pm91mQXQ_PZ0j7H97';
+    const ssDb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const T = {
       ar: {
         title: 'تسجيل الدخول', email: 'الإيميل', pass: 'الباسورد',
         login: 'تسجيل دخول', signup: 'إنشاء حساب', toggle: 'English',
         fill: 'اكتب الإيميل والباسورد', signedUp: 'تم إنشاء الحساب. اتأكد من إيميلك وبعدين سجّل دخول.',
-        err: 'حصل خطأ، حاول تاني'
+        ok: 'تم تسجيل الدخول'
       },
       en: {
         title: 'Sign in', email: 'Email', pass: 'Password',
         login: 'Sign in', signup: 'Create account', toggle: 'عربي',
         fill: 'Enter your email and password', signedUp: 'Account created. Check your email, then sign in.',
-        err: 'Something went wrong, try again'
+        ok: 'Signed in'
       }
     };
     let lang = (new URLSearchParams(location.search).get('lang') === 'en') ? 'en' : 'ar';
