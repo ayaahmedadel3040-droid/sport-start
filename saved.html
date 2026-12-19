@@ -7,6 +7,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/extras.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <header class="site-header">
@@ -26,31 +27,36 @@
     <section class="page-hero">
       <div class="container">
         <h1>الخطط <span class="gradient-text">المحفوظة</span></h1>
-        <p>الخطط اللي حفظتها على الجهاز ده.</p>
+        <p>خطط التمرين اللي حفظتها على حسابك.</p>
       </div>
     </section>
-
     <section class="section tight">
       <div class="container" id="list"></div>
     </section>
   </main>
 
   <script>
+    const sb = supabase.createClient('https://xpcmgkjsvnogrrsbjwyj.supabase.co', 'sb_publishable_uOJUKCo9OOPsl_pm91mQXQ_PZ0j7H97');
     const list = document.getElementById('list');
 
-    function render() {
-      const saved = JSON.parse(localStorage.getItem('ss_saved_plans') || '[]');
-      if (!saved.length) {
-        list.innerHTML = '<p>مفيش خطط محفوظة لسه. روح صفحة <a href="workouts.html">التمارين</a> واحفظ خطة.</p>';
+    async function render() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) {
+        list.innerHTML = '<p>لازم <a href="login.html">تسجل دخول</a> عشان تشوف خططك.</p>';
         return;
       }
-      list.innerHTML = saved.map((p, i) => `
+      const { data, error } = await sb.from('workout_plans')
+        .select('*').order('created_at', { ascending: false });
+      if (error) { list.innerHTML = '<p>حصل خطأ: ' + error.message + '</p>'; return; }
+      if (!data.length) { list.innerHTML = '<p>مفيش خطط محفوظة لسه. روح <a href="workouts.html">التمارين</a> واحفظ خطة.</p>'; return; }
+
+      list.innerHTML = data.map(p => `
         <div class="card" style="padding:18px;margin-bottom:16px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <b>خطة ${p.date}</b>
-            <button class="btn btn-ghost btn-sm" data-del="${i}" type="button">🗑️ حذف</button>
+            <b>${p.title}</b>
+            <button class="btn btn-ghost btn-sm" data-del="${p.id}" type="button">🗑️ حذف</button>
           </div>
-          ${p.days.map(d => `
+          ${p.plan.map(d => `
             <div style="margin-bottom:10px">
               <b>${d.title}</b>
               <ul>${d.exercises.map(e => `<li>${e}</li>`).join('')}</ul>
@@ -58,13 +64,11 @@
         </div>`).join('');
     }
 
-    list.addEventListener('click', (e) => {
+    list.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-del]');
-      if (!btn) return;
-      if (!confirm('تحذف الخطة دي؟')) return;
-      const saved = JSON.parse(localStorage.getItem('ss_saved_plans') || '[]');
-      saved.splice(Number(btn.dataset.del), 1);
-      localStorage.setItem('ss_saved_plans', JSON.stringify(saved));
+      if (!btn || !confirm('تحذف الخطة دي؟')) return;
+      const { error } = await sb.from('workout_plans').delete().eq('id', btn.dataset.del);
+      if (error) return alert('حصل خطأ: ' + error.message);
       render();
     });
 
