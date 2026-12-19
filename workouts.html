@@ -215,6 +215,8 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/db.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/data-en.js"></script>
   <script src="assets/js/i18n.js"></script>
@@ -223,16 +225,30 @@
   <script src="assets/js/workouts.js"></script>
 
   <script>
-    document.getElementById('savePlan').addEventListener('click', () => {
+    const SB_URL = 'https://xpcmgkjsvnogrrsbjwyj.supabase.co';
+    const SB_KEY = 'sb_publishable_uOJUKCo9OOPsl_pm91mQXQ_PZ0j7H97';
+    const sb = supabase.createClient(SB_URL, SB_KEY);
+
+    document.getElementById('savePlan').addEventListener('click', async () => {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) { alert('لازم تسجل دخول الأول'); location.href = 'login.html'; return; }
+
       const days = [...document.querySelectorAll('#workoutResult .day-card')].map(card => ({
         title: card.querySelector('.day-head b').textContent.trim(),
         exercises: [...card.querySelectorAll('.ex-name')].map(e => e.textContent.trim())
       }));
       if (!days.length) { alert('ولّد الخطة الأول'); return; }
-      const saved = JSON.parse(localStorage.getItem('ss_saved_plans') || '[]');
-      saved.push({ date: new Date().toLocaleDateString('ar-EG'), days });
-      localStorage.setItem('ss_saved_plans', JSON.stringify(saved));
-      alert('تم حفظ الخطة ✅');
+
+      const { error } = await sb.from('workout_plans').insert({
+        user_id: user.id,
+        title: 'خطة ' + new Date().toLocaleDateString('ar-EG'),
+        goal: document.getElementById('wGoal').value,
+        level: document.getElementById('wLevel').value,
+        days: Number(document.getElementById('wDays').value),
+        place: document.querySelector('#wPlace .active').dataset.value,
+        plan: days
+      });
+      alert(error ? 'حصل خطأ: ' + error.message : 'تم حفظ الخطة ✅');
     });
   </script>
 </body>
