@@ -12,20 +12,33 @@
     input { width:100%; padding:11px; margin:6px 0 12px; border-radius:8px; border:1px solid #333; background:#111; color:#fff; box-sizing:border-box; }
     button { width:100%; padding:12px; border:0; border-radius:8px; background:#22c55e; color:#000; font-weight:bold; cursor:pointer; margin-top:6px; }
     button.alt { background:#333; color:#fff; }
+    .link { background:none; color:#22c55e; text-decoration:underline; padding:8px; margin-top:4px; font-weight:normal; }
     .msg { margin-top:14px; font-size:.9rem; text-align:center; min-height:20px; }
     .lang { text-align:center; margin-top:14px; }
     .lang a { color:#22c55e; cursor:pointer; text-decoration:underline; }
+    .hidden { display:none; }
   </style>
 </head>
 <body>
   <div class="box">
     <h1 id="title">تسجيل الدخول</h1>
-    <label id="lblEmail" for="email">الإيميل</label>
-    <input type="email" id="email" autocomplete="email">
-    <label id="lblPass" for="password">الباسورد</label>
-    <input type="password" id="password" autocomplete="current-password">
-    <button id="loginBtn" type="button">تسجيل دخول</button>
-    <button id="signupBtn" type="button" class="alt">إنشاء حساب</button>
+
+    <div id="loginForm">
+      <label id="lblEmail" for="email">الإيميل</label>
+      <input type="email" id="email" autocomplete="email">
+      <label id="lblPass" for="password">الباسورد</label>
+      <input type="password" id="password" autocomplete="current-password">
+      <button id="loginBtn" type="button">تسجيل دخول</button>
+      <button id="signupBtn" type="button" class="alt">إنشاء حساب</button>
+      <button id="forgotBtn" type="button" class="link">نسيت الباسورد؟</button>
+    </div>
+
+    <div id="resetForm" class="hidden">
+      <label id="lblNew" for="newPass">الباسورد الجديد</label>
+      <input type="password" id="newPass" autocomplete="new-password">
+      <button id="setPassBtn" type="button">حفظ الباسورد الجديد</button>
+    </div>
+
     <div class="msg" id="msg"></div>
     <div class="lang"><a id="toggleLang">English</a></div>
   </div>
@@ -34,19 +47,24 @@
     const SUPABASE_URL = 'https://xpcmgkjsvnogrrsbjwyj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_uOJUKCo9OOPsl_pm91mQXQ_PZ0j7H97';
     const ssDb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SITE = 'https://ayaahmedadel3040-droid.github.io/sport-start';
 
     const T = {
       ar: {
-        title: 'تسجيل الدخول', email: 'الإيميل', pass: 'الباسورد',
-        login: 'تسجيل دخول', signup: 'إنشاء حساب', toggle: 'English',
-        fill: 'اكتب الإيميل والباسورد', signedUp: 'تم إنشاء الحساب. اتأكد من إيميلك وبعدين سجّل دخول.',
-        ok: 'تم تسجيل الدخول'
+        title: 'تسجيل الدخول', email: 'الإيميل', pass: 'الباسورد', newPass: 'الباسورد الجديد',
+        login: 'تسجيل دخول', signup: 'إنشاء حساب', forgot: 'نسيت الباسورد؟', setPass: 'حفظ الباسورد الجديد',
+        toggle: 'English', fill: 'اكتب الإيميل والباسورد', needEmail: 'اكتب الإيميل الأول',
+        signedUp: 'تم إنشاء الحساب. اتأكد من إيميلك وبعدين سجّل دخول.',
+        resetSent: 'تم إرسال رابط استعادة الباسورد على الإيميل.',
+        shortPass: 'الباسورد لازم يكون 6 حروف أو أكتر', passSaved: 'تم تغيير الباسورد ✅'
       },
       en: {
-        title: 'Sign in', email: 'Email', pass: 'Password',
-        login: 'Sign in', signup: 'Create account', toggle: 'عربي',
-        fill: 'Enter your email and password', signedUp: 'Account created. Check your email, then sign in.',
-        ok: 'Signed in'
+        title: 'Sign in', email: 'Email', pass: 'Password', newPass: 'New password',
+        login: 'Sign in', signup: 'Create account', forgot: 'Forgot password?', setPass: 'Save new password',
+        toggle: 'عربي', fill: 'Enter your email and password', needEmail: 'Enter your email first',
+        signedUp: 'Account created. Check your email, then sign in.',
+        resetSent: 'A password reset link was sent to your email.',
+        shortPass: 'Password must be at least 6 characters', passSaved: 'Password updated ✅'
       }
     };
     let lang = (new URLSearchParams(location.search).get('lang') === 'en') ? 'en' : 'ar';
@@ -59,8 +77,11 @@
       title.textContent = s.title;
       lblEmail.textContent = s.email;
       lblPass.textContent = s.pass;
+      lblNew.textContent = s.newPass;
       loginBtn.textContent = s.login;
       signupBtn.textContent = s.signup;
+      forgotBtn.textContent = s.forgot;
+      setPassBtn.textContent = s.setPass;
       toggleLang.textContent = s.toggle;
     }
 
@@ -72,7 +93,7 @@
     function go() { location.href = 'workouts.html' + (lang === 'en' ? '?lang=en' : ''); }
 
     loginBtn.onclick = async () => {
-      const email = document.getElementById('email').value.trim();
+      const email = email.value.trim();
       const password = document.getElementById('password').value;
       if (!email || !password) return show(T[lang].fill, false);
       const { error } = await ssDb.auth.signInWithPassword({ email, password });
@@ -86,10 +107,37 @@
       if (!email || !password) return show(T[lang].fill, false);
       const { error } = await ssDb.auth.signUp({
         email, password,
-        options: { emailRedirectTo: 'https://ayaahmedadel3040-droid.github.io/sport-start/workouts.html' }
+        options: { emailRedirectTo: SITE + '/workouts.html' }
       });
       if (error) return show(error.message, false);
       show(T[lang].signedUp, true);
+    };
+
+    forgotBtn.onclick = async () => {
+      const email = document.getElementById('email').value.trim();
+      if (!email) return show(T[lang].needEmail, false);
+      const { error } = await ssDb.auth.resetPasswordForEmail(email, {
+        redirectTo: SITE + '/login.html'
+      });
+      if (error) return show(error.message, false);
+      show(T[lang].resetSent, true);
+    };
+
+    // لما المستخدم يفتح الرابط من الإيميل
+    ssDb.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        loginForm.classList.add('hidden');
+        resetForm.classList.remove('hidden');
+      }
+    });
+
+    setPassBtn.onclick = async () => {
+      const newPassword = newPass.value;
+      if (newPassword.length < 6) return show(T[lang].shortPass, false);
+      const { error } = await ssDb.auth.updateUser({ password: newPassword });
+      if (error) return show(error.message, false);
+      show(T[lang].passSaved, true);
+      setTimeout(go, 1200);
     };
 
     toggleLang.onclick = () => {
