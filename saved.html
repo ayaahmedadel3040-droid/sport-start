@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الخطط المحفوظة | Sport Start</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/extras.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/logo.svg" alt="شعار Sport Start">
+        <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+      </a>
+      <nav class="nav">
+        <a href="workouts.html">التمارين</a>
+        <a href="saved.html" class="active">الخطط المحفوظة</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>الخطط <span class="gradient-text">المحفوظة</span></h1>
+        <p>الخطط اللي حفظتها على الجهاز ده.</p>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container" id="list"></div>
+    </section>
+  </main>
+
+  <script>
+    const list = document.getElementById('list');
+
+    function render() {
+      const saved = JSON.parse(localStorage.getItem('ss_saved_plans') || '[]');
+      if (!saved.length) {
+        list.innerHTML = '<p>مفيش خطط محفوظة لسه. روح صفحة <a href="workouts.html">التمارين</a> واحفظ خطة.</p>';
+        return;
+      }
+      list.innerHTML = saved.map((p, i) => `
+        <div class="card" style="padding:18px;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <b>خطة ${p.date}</b>
+            <button class="btn btn-ghost btn-sm" data-del="${i}" type="button">🗑️ حذف</button>
+          </div>
+          ${p.days.map(d => `
+            <div style="margin-bottom:10px">
+              <b>${d.title}</b>
+              <ul>${d.exercises.map(e => `<li>${e}</li>`).join('')}</ul>
+            </div>`).join('')}
+        </div>`).join('');
+    }
+
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del]');
+      if (!btn) return;
+      if (!confirm('تحذف الخطة دي؟')) return;
+      const saved = JSON.parse(localStorage.getItem('ss_saved_plans') || '[]');
+      saved.splice(Number(btn.dataset.del), 1);
+      localStorage.setItem('ss_saved_plans', JSON.stringify(saved));
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
