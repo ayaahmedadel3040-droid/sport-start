@@ -1094,7 +1094,7 @@
       <div class="chat-msgs" id="chatMsgs" aria-live="polite"></div>
       <div class="chat-chips" id="chatChips"></div>
       <form class="chat-form" id="chatForm">
-        <input id="chatInput" type="text" placeholder="${T('اكتب سؤالك هنا...', 'Type your question here...')}" autocomplete="off" aria-label="${T('رسالتك', 'Your message')}">
+        <input id="chatInput" type="text" placeholder="${T('اكتب سؤالك هنا...', 'Type your question here...')}" autocomplete="off" maxlength="2000" aria-label="${T('رسالتك', 'Your message')}">
         <button type="submit" aria-label="${T('إرسال', 'Send')}">➤</button>
       </form>`;
 
@@ -1109,11 +1109,18 @@
     const resetBtn = panel.querySelector('#chatReset');
 
     let history = [];
+    let aiHistory = [];
     let typingEl = null;
+    let busy = false;
+    let aiRequestId = 0;
+
+    const AI_MAX_HISTORY = 12;
+    const AI_MAX_MESSAGE_CHARS = 2000;
 
     function storeHistory() {
       try {
         sessionStorage.setItem('ss_chat_history', JSON.stringify(history.slice(-40)));
+        sessionStorage.setItem('ss_chat_ai_history', JSON.stringify(aiHistory.slice(-40)));
         sessionStorage.setItem('ss_chat_lang', EN ? 'en' : 'ar');
       } catch (e) {}
     }
@@ -1158,7 +1165,7 @@
       const wrap = document.createElement('div');
       wrap.className = 'msg msg-bot';
       wrap.id = 'chatTyping';
-      wrap.innerHTML = '<div class="msg-avatar">🤖</div><div class="msg-bubble"><span class="typing"><span></span><span></span><span></span></span></div>';
+      wrap.innerHTML = '<div class="msg-avatar">🤖</div><div class="msg-bubble"><span class="typing"><span></span><span></span><span></span></span><span class="typing-label">' + T('جاري الكتابة...', 'Typing...') + '</span></div>';
       msgs.appendChild(wrap);
       typingEl = wrap;
       scrollDown();
@@ -1168,19 +1175,161 @@
       if (typingEl) { typingEl.remove(); typingEl = null; }
     }
 
-    function send(text) {
+    /* ---------- عرض رد Gemini بأمان (بدون HTML من الموديل) ---------- */
+    function renderAiText(text) {
+      const lines = esc(String(text || '')).split(/\r?\n/);
+      let html = '';
+      let inList = false;
+
+      const inline = (value) => value
+        .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+        .replace(/__([^_]+)__/g, '<b>$1</b>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="mb-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+      lines.forEach((raw) => {
+        const line = raw.trim();
+        if (!line) {
+          if (inList) { html += '</ul>'; inList = false; }
+          return;
+        }
+
+        const bullet = line.match(/^[-*•]\s+(.+)$/);
+        const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+        if (bullet || numbered) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${inline((bullet || numbered)[1])}</li>`;
+          return;
+        }
+
+        if (inList) { html += '</ul>'; inList = false; }
+        const heading = line.match(/^#{1,6}\s+(.+)$/);
+        html += (html ? '<br>' : '') + (heading ? `<b>${inline(heading[1])}</b>` : inline(line));
+      });
+
+      if (inList) html += '</ul>';
+      return html || esc(String(text || ''));
+    }
+
+    /* ---------- رسائل الأخطاء والتوجيه ---------- */
+    function notice(kind) {
+      const loginHref = 'login.html' + (EN ? '?lang=en' : '');
+      const login = '<a class="mb-link" href="' + loginHref + '">' + T('سجّل دخول', 'Sign in') + '</a>';
+      const messages = {
+        auth: T(
+          `🔒 عشان تجرب ردود Gemini، ${login} الأول. دلوقتي برد من معرفة الموقع.`,
+          `🔒 To use Gemini replies, ${login} first. For now I will answer from the site knowledge base.`
+        ),
+        network: T(
+          '⚠️ تعذر الاتصال بالمساعد الذكي. برد عليك من معرفة الموقع دلوقتي.',
+          '⚠️ Could not reach the smart assistant. I will answer from the site knowledge base for now.'
+        ),
+        rate: T(
+          '⏳ وصلت للحد الأقصى من الرسائل. جرب تاني بعد شوية.',
+          '⏳ You reached the message limit. Please try again shortly.'
+        ),
+        too_long: T(
+          '✂️ الرسالة طويلة أو عدد الرسائل كبير. اختصر رسالتك أو ابدأ محادثة جديدة.',
+          '✂️ Your message is too long or there are too many messages. Shorten it or start a new chat.'
+        ),
+        empty: T(
+          '⚠️ المساعد ماردش. جرب تاني.',
+          '⚠️ The assistant did not reply. Please try again.'
+        ),
+        generic: T(
+          '⚠️ حصل خطأ غير متوقع. جرب تاني.',
+          '⚠️ Something went wrong. Please try again.'
+        )
+      };
+      return `<div class="chat-notice">${messages[kind] || messages.generic}</div>`;
+    }
+
+    async function classifyFunctionError(error) {
+      let status = Number(error?.status || error?.context?.status || 0);
+      let code = '';
+      try {
+        if (error?.context && typeof error.context.json === 'function') {
+          const body = await error.context.json();
+          status = Number(body?.status || status);
+          code = String(body?.error || '');
+        }
+      } catch (e) {}
+      if (status === 401 || code === 'unauthorized') return 'auth';
+      if (status === 429 || code === 'rate_limited') return 'rate';
+      if (code === 'message_too_long' || code === 'too_many_messages' || code === 'conversation_too_long') return 'too_long';
+      if (!status || /failed to fetch|failed to send|network|load failed|relay/i.test(String(error?.message || ''))) return 'network';
+      return 'generic';
+    }
+
+    async function getAiReply(clean) {
+      if (clean.length > AI_MAX_MESSAGE_CHARS) throw { kind: 'too_long' };
+      if (!window.ssDb) throw { kind: 'network' };
+
+      let session = null;
+      try {
+        const { data } = await window.ssDb.auth.getSession();
+        session = data?.session || null;
+      } catch (e) {
+        session = null;
+      }
+      if (!session) throw { kind: 'auth' };
+
+      const messages = aiHistory.concat({ role: 'user', content: clean }).slice(-AI_MAX_HISTORY);
+      let result;
+      try {
+        result = await window.ssDb.functions.invoke('chat', {
+          body: { messages, lang: EN ? 'en' : 'ar' }
+        });
+      } catch (e) {
+        throw { kind: await classifyFunctionError(e), error: e };
+      }
+      if (result.error) throw { kind: await classifyFunctionError(result.error), error: result.error };
+
+      const text = String(result.data?.reply || '').trim();
+      if (!text) throw { kind: 'empty' };
+
+      aiHistory = messages.concat({ role: 'assistant', content: text }).slice(-AI_MAX_HISTORY);
+      return { html: renderAiText(text), chips: BASE_CHIPS };
+    }
+
+    async function send(text) {
       const clean = String(text || '').trim();
-      if (!clean) return;
+      if (!clean || busy) return;
+
+      busy = true;
+      const requestId = ++aiRequestId;
       addMessage('user', esc(clean));
       input.value = '';
-      const reply = respond(clean);
       showTyping();
-      const delay = 420 + Math.random() * 380;
-      setTimeout(() => {
+
+      try {
+        const reply = await getAiReply(clean);
+        if (requestId !== aiRequestId) return;
         hideTyping();
         addMessage('bot', reply.html);
         setChips(reply.chips);
-      }, delay);
+      } catch (err) {
+        if (requestId !== aiRequestId) return;
+        hideTyping();
+        const kind = err && err.kind ? err.kind : 'generic';
+        const canFallback = kind !== 'too_long';
+        let html = notice(kind);
+        let chips = BASE_CHIPS;
+
+        if (canFallback) {
+          const local = respond(clean);
+          html += local.html;
+          chips = local.chips;
+        }
+
+        addMessage('bot', html);
+        setChips(chips);
+      } finally {
+        if (requestId === aiRequestId) {
+          busy = false;
+          input.focus();
+        }
+      }
     }
 
     function open() {
@@ -1208,25 +1357,36 @@
     try {
       const savedLang = sessionStorage.getItem('ss_chat_lang');
       const saved = JSON.parse(sessionStorage.getItem('ss_chat_history') || '[]');
+      const savedAi = JSON.parse(sessionStorage.getItem('ss_chat_ai_history') || '[]');
       if (savedLang && savedLang !== (EN ? 'en' : 'ar')) {
         sessionStorage.removeItem('ss_chat_history');
+        sessionStorage.removeItem('ss_chat_ai_history');
+        aiHistory = [];
         greet();
         storeHistory();
       } else if (Array.isArray(saved) && saved.length) {
         history = saved;
+        aiHistory = Array.isArray(savedAi)
+          ? savedAi.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+          : [];
         saved.forEach((m) => addMessage(m.role, m.html, false));
         setChips(BASE_CHIPS);
       } else {
+        aiHistory = [];
         greet();
       }
     } catch (e) {
+      aiHistory = [];
       greet();
     }
 
     fab.addEventListener('click', open);
     closeBtn.addEventListener('click', close);
     resetBtn.addEventListener('click', () => {
+      aiRequestId++;
+      busy = false;
       history = [];
+      aiHistory = [];
       storeHistory();
       msgs.innerHTML = '';
       hideTyping();

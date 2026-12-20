@@ -1,8 +1,8 @@
 # Sport Start — ابدأ رياضتك 🏅
 
-منصة رياضية ثنائية اللغة (عربي RTL + إنجليزي LTR) تجمع دليل الرياضات، اختيار الرياضة المناسبة، التغذية وحساب السعرات، خطط التمرين، دليل النوادي، وكوتش ذكي — كل ده بدون سيرفر أو قاعدة بيانات خارجية.
+منصة رياضية ثنائية اللغة (عربي RTL + إنجليزي LTR) تجمع دليل الرياضات، اختيار الرياضة المناسبة، التغذية وحساب السعرات، خطط التمرين، دليل النوادي، وكوتش ذكي مدعوم بـ Gemini.
 
-الموقع **Static بالكامل** (HTML + CSS + JavaScript) وبيشتغل بمجرد فتح `index.html` في أي متصفح حديث.
+الموقع **Static بالكامل** (HTML + CSS + JavaScript) وبيشتغل بمجرد فتح `index.html` في أي متصفح حديث. ميزات الحساب والكوتش الذكي بتستخدم Supabase (Auth + Edge Function) بدون أي build tool أو framework.
 
 ---
 
@@ -16,7 +16,7 @@
 | `nutrition.html` | حاسبة **BMR / TDEE / BMI**، توزيع الماكروز، الماء والوزن الصحي، مولّد نظام غذائي 3/4/5 وجبات (متوازن/بروتين عالي/نباتي)، مكتبة **38 صنف غذائي**، طباعة الخطة |
 | `workouts.html` | مولّد خطة أسبوعية حسب الهدف والمستوى وعدد الأيام (جيم أو بيت)، ومكتبة **53 تمرين** بفلترة العضلة والمعدات |
 | `gyms.html` | دليل نوادي بفلترة المدينة/الرياضة/السعر، إضافة نادي (يتحفظ محليًا)، حذف النوادي المضافة، اتّصال مباشر |
-| الشات بوت | زرار عائم في كل الصفحات، يفهم العربي والإنجليزي، يشرح الرياضات ويقارن بينها، تغذية، إصابات، خطط تمرين، أسعار نوادي، ويحفظ المحادثة أثناء التنقل |
+| الشات بوت | زرار عائم في كل الصفحات، يرد من Gemini بعد تسجيل الدخول (عبر Edge Function آمنة)، ولو المستخدم مش مسجل أو الاتصال فشل بيرد من محرك الموقع المحلي كـ fallback. بيفهم العربي والإنجليزي، ويحفظ المحادثة أثناء التنقل |
 
 مميزات عامة:
 
@@ -36,12 +36,13 @@
    ```bash
    npx serve .
    ```
-   أو افتح `index.html` مباشرة. ميزات الحساب (تسجيل الدخول والخطط المحفوظة) تحتاج إنترنت وإعداد Redirect URLs في Supabase.
+   أو افتح `index.html` مباشرة. ميزات الحساب (تسجيل الدخول والخطط المحفوظة) والكوتش الذكي تحتاج إنترنت وإعداد Supabase.
 3. في Supabase Dashboard أضف ضمن Redirect URLs:
    - `https://ayaahmedadel3040-droid.github.io/sport-start/login.html`
    - `https://ayaahmedadel3040-droid.github.io/sport-start/workouts.html`
+4. لتفعيل ردود Gemini، اتبع خطوات **إعداد Gemini** في قسم الكوتش تحت.
 
-> لا يحتاج المشروع أي build tool أو framework؛ HTML/CSS/JS عادي وينشر مباشرة على GitHub Pages.
+> لا يحتاج المشروع أي build tool أو framework؛ HTML/CSS/JS عادي وينشر مباشرة على GitHub Pages. `config.js` بيحتوي على مفتاح Supabase publishable/anon العام فقط، وممنوع وضع `GEMINI_API_KEY` فيه أو في أي ملف فرونت.
 
 ---
 
@@ -55,6 +56,14 @@ sport-start/
 ├── nutrition.html
 ├── workouts.html
 ├── gyms.html
+├── saved.html
+├── login.html
+├── login.css
+├── login.js
+├── logo.html
+├── config.js              # إعدادات Supabase العامة (publishable/anon فقط)
+├── config.example.js      # نسخة فاضية للتوثيق
+├── supabase-security.sql  # RLS لجدول workout_plans
 ├── README.md
 ├── assets/
 │   ├── logo.svg
@@ -66,22 +75,31 @@ sport-start/
 │       ├── data-en.js       # النسخة الإنجليزية لنفس البيانات (بنفس المفاتيح)
 │       ├── i18n.js          # محرك الترجمة، قاموس الواجهة، تبديل اللغة والاتجاه
 │       ├── app.js           # SS: أدوات، تخزين، Toast، Modal، حسابات، ثيم، مفضلة
-│       ├── chatbot.js       # كوتش ستارت (محرك نوايا عربي/إنجليزي + واجهة الشات)
+│       ├── db.js            # عميل Supabase موحّد (Auth + Functions)
+│       ├── chatbot.js       # واجهة الكوتش + استدعاء Edge Function + fallback محلي
 │       ├── home.js
 │       ├── sports.js
 │       ├── chooser.js
 │       ├── nutrition.js
 │       ├── workouts.js
 │       └── gyms.js
+├── supabase/
+│   ├── config.toml          # إعداد Supabase CLI (verify_jwt = true للدالة)
+│   └── functions/
+│       └── chat/
+│           └── index.ts     # Edge Function: JWT + CORS + Gemini
 └── tools/
     └── check-links.js       # فحص روابط الصفحات والملفات (اختياري للتطوير)
 ```
 
 ### ترتيب تحميل السكربتات
 
-في كل صفحة:
+في كل صفحة فيها الشات:
 
 ```html
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script src="assets/js/db.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/data-en.js"></script>
 <script src="assets/js/i18n.js"></script>
@@ -108,11 +126,47 @@ sport-start/
 
 ## 🧠 إزاي بيشتغل الكوتش؟
 
-- محرك **Rule-based** بالكامل، بدون أي API خارجي.
-- بيفهم العربي والإنجليزي: بيطبّع النص (تشكيل، همزات، تاء مربوطة) ويدوّر على أسماء الرياضات ومرادفاتها بأي لغة.
+- **Gemini هو المسار الأساسي** للمستخدم المسجل: الشات بيبعت سجل المحادثة إلى Supabase Edge Function اسمها `chat`، والدالة بتتحقق من JWT المستخدم وترسل الطلب لـ Gemini بمفتاح محفوظ في Secret على السيرفر.
+- مفتاح `GEMINI_API_KEY` **غير موجود في أي ملف فرونت** ولا في `config.js` ولا في المستودع. مكانه الوحيد هو Supabase Secrets.
+- لو المستخدم مش مسجل دخول، أو الاتصال بالدالة فشل، أو وصل لحد الرسائل: بيظهر تنبيه واضح، والكوتش بيرد من **محرك الموقع المحلي (Rule-based)** كـ fallback عشان تفضل الصفحة مفيدة.
+- محرك الـ fallback بيفهم العربي والإنجليزي: بيطبّع النص (تشكيل، همزات، تاء مربوطة) ويدوّر على أسماء الرياضات ومرادفاتها بأي لغة.
 - عنده ردود جاهزة: رياضة معينة، مميزات، عيوب، سعرات، مقارنة بين رياضتين، خسارة/زيادة وزن، بروتين، سعرات، مياه، إصابات، راحة، إحماء، رمضان، أطفال، نساء، نوادي، أسعار، خطط تمرين، وأسئلة عن الموقع.
 - أزرار الاقتراحات (Chips) وأي عنصر فيه `data-ask="..."` بيفتح الشات ويسأل السؤال تلقائيًا.
 - المحادثة بتتحفظ في `sessionStorage` فبتفضل موجودة وانت بتتنقل بين الصفحات، وبتتصفّر تلقائيًا لو غيّرت اللغة عشان الردود تفضل بنفس اللغة.
+
+### 🔐 إعداد Gemini (مرة واحدة)
+
+1. ثبّت Supabase CLI وسجّل الدخول:
+   ```bash
+   supabase login
+   ```
+2. اربط المشروع (ملف `supabase/config.toml` جاهز في المستودع، فمش محتاج `supabase init`):
+   ```bash
+   supabase link --project-ref YOUR_PROJECT_REF
+   ```
+3. اضبط المفتاح كـ Secret (استبدل `YOUR_GEMINI_API_KEY` بمفتاحك الحقيقي — لا تكتبه في أي ملف):
+   ```bash
+   supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+   ```
+   اختياري:
+   ```bash
+   supabase secrets set GEMINI_MODEL=gemini-2.5-flash
+   supabase secrets set ALLOWED_ORIGINS=https://ayaahmedadel3040-droid.github.io
+   ```
+4. انشر الدالة:
+   ```bash
+   supabase functions deploy chat
+   ```
+5. تأكد من الأسرار المنشورة:
+   ```bash
+   supabase secrets list
+   ```
+
+> **CORS:** الدالة بتسمح افتراضيًا بـ `https://ayaahmedadel3040-droid.github.io` فقط (أصل الموقع بدون `/sport-start`). للتطوير المحلي ضيف الأصل المحلي لقيمة `ALLOWED_ORIGINS`، مثال: `https://ayaahmedadel3040-droid.github.io,http://localhost:3000`. لو غيّرت الدومين، حدّث القيمة بنفس الصيغة بدون مسار.
+>
+> **JWT:** الدالة بتتحقق من `Authorization: Bearer <access_token>` بنفسها وبترجع `401` لو المستخدم مش مسجل. إعداد `verify_jwt` الافتراضي في Supabase مفعّل كطبقة حماية إضافية.
+>
+> **ملاحظة:** لو واجهت مشكلة CORS في طلب الـ preflight فقط، انشر بـ `supabase functions deploy chat --no-verify-jwt` لأن الدالة نفسها بتتحقق من الـ JWT. لكن الأفضل تسيب الإعداد الافتراضي شغال.
 
 ---
 

@@ -1,0 +1,10 @@
+# Sport Start — Supabase CLI config
+# ملاحظة: الملف ده بيخلّي `supabase link` و`supabase functions deploy` يشتغلوا من غير `supabase init`.
+# عدّل project_id لو حبيت، أو استخدم `supabase link --project-ref YOUR_PROJECT_REF`.
+
+project_id = "sport-start"
+
+[functions.chat]
+# Supabase بيتحقق من الـ JWT على البوابة كطبقة حماية إضافية،
+# والدالة نفسها بتتحقق من المستخدم عبر /auth/v1/user وبترجع 401 لو مش مسجل.
+verify_jwt = true

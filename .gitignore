@@ -7,3 +7,6 @@ backend-integration.md
 .env
 .env.local
 .env.*.local
+supabase/.env
+supabase/functions/.env
+supabase/.temp
