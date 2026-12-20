@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Ø§Ù„Ø®Ø·Ø· Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø© | Sport Start</title>
+  <title>الخطط المحفوظة | Sport Start</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/extras.css">
@@ -16,12 +16,12 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html">
-        <img class="brand-logo" src="assets/logo.svg" alt="Ø´Ø¹Ø§Ø± Sport Start">
-        <span class="brand-text"><strong>Sport<span>Start</span></strong><small>Ø§Ø¨Ø¯Ø£ Ø±ÙŠØ§Ø¶ØªÙƒ</small></span>
+        <img class="brand-logo" src="assets/logo.svg" alt="شعار Sport Start">
+        <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
       </a>
       <nav class="nav">
-        <a href="workouts.html">Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†</a>
-        <a href="saved.html" class="active">Ø§Ù„Ø®Ø·Ø· Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø©</a>
+        <a href="workouts.html">التمارين</a>
+        <a href="saved.html" class="active">الخطط المحفوظة</a>
       </nav>
     </div>
   </header>
@@ -29,8 +29,8 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <h1>Ø§Ù„Ø®Ø·Ø· <span class="gradient-text">Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø©</span></h1>
-        <p>Ø®Ø·Ø· Ø§Ù„ØªÙ…Ø±ÙŠÙ† Ø§Ù„Ù„ÙŠ Ø­ÙØ¸ØªÙ‡Ø§ Ø¹Ù„Ù‰ Ø­Ø³Ø§Ø¨Ùƒ.</p>
+        <h1>الخطط <span class="gradient-text">المحفوظة</span></h1>
+        <p>خطط التمرين اللي حفظتها على حسابك.</p>
       </div>
     </section>
     <section class="section tight">
@@ -59,16 +59,16 @@
 
     async function render() {
       if (!sb) {
-        list.innerHTML = '<p>Ø®Ø¯Ù…Ø© Ø§Ù„Ø­Ø³Ø§Ø¨ Ù…Ø´ Ù…ØªØ§Ø­Ø© Ø¯Ù„ÙˆÙ‚ØªÙŠØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.</p>';
+        list.innerHTML = '<p>خدمة الحساب مش متاحة دلوقتي، جرب تاني.</p>';
         return;
       }
       list.setAttribute('aria-busy', 'true');
-      list.innerHTML = '<p>Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø®Ø·Ø·...</p>';
+      list.innerHTML = '<p>جاري تحميل الخطط...</p>';
       try {
         const { data: authData, error: authError } = await sb.auth.getUser();
         const user = authData && authData.user;
         if (authError || !user) {
-          list.innerHTML = '<p>Ù„Ø§Ø²Ù… <a href="login.html">ØªØ³Ø¬Ù„ Ø¯Ø®ÙˆÙ„</a> Ø¹Ø´Ø§Ù† ØªØ´ÙˆÙ Ø®Ø·Ø·Ùƒ.</p>';
+          list.innerHTML = '<p>لازم <a href="login.html">تسجل دخول</a> عشان تشوف خططك.</p>';
           return;
         }
         const { data, error } = await sb.from('workout_plans')
@@ -76,11 +76,11 @@
           .eq('user_id', user.id)
           .order('created_at', { ascending: false });
         if (error) {
-          list.innerHTML = '<p>ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø®Ø·Ø·ØŒ Ø¬Ø±Ø¨ ØªØ­Ø¯ÙŠØ« Ø§Ù„ØµÙØ­Ø©.</p>';
+          list.innerHTML = '<p>تعذر تحميل الخطط، جرب تحديث الصفحة.</p>';
           return;
         }
         if (!Array.isArray(data) || !data.length) {
-          list.innerHTML = '<p>Ù…ÙÙŠØ´ Ø®Ø·Ø· Ù…Ø­ÙÙˆØ¸Ø© Ù„Ø³Ù‡. Ø±ÙˆØ­ <a href="workouts.html">Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†</a> ÙˆØ§Ø­ÙØ¸ Ø®Ø·Ø©.</p>';
+          list.innerHTML = '<p>مفيش خطط محفوظة لسه. روح <a href="workouts.html">التمارين</a> واحفظ خطة.</p>';
           return;
         }
 
@@ -88,12 +88,12 @@
           <div class="card" style="padding:18px;margin-bottom:16px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
               <b>${esc(p.title)}</b>
-              <button class="btn btn-ghost btn-sm" data-del="${esc(p.id)}" type="button">ðŸ—‘ï¸ Ø­Ø°Ù</button>
+              <button class="btn btn-ghost btn-sm" data-del="${esc(p.id)}" type="button">🗑️ حذف</button>
             </div>
             ${planHTML(p.plan)}
           </div>`).join('');
       } catch (err) {
-        list.innerHTML = '<p>Ø­ØµÙ„ Ø®Ø·Ø£ ÙÙŠ Ø§Ù„Ø§ØªØµØ§Ù„ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.</p>';
+        list.innerHTML = '<p>حصل خطأ في الاتصال، جرب تاني.</p>';
       } finally {
         list.removeAttribute('aria-busy');
       }
@@ -102,17 +102,17 @@
     list.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-del]');
       if (!btn) return;
-      if (!sb) return alert('Ø®Ø¯Ù…Ø© Ø§Ù„Ø­Ø³Ø§Ø¨ Ù…Ø´ Ù…ØªØ§Ø­Ø© Ø¯Ù„ÙˆÙ‚ØªÙŠØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.');
-      if (!confirm('ØªØ­Ø°Ù Ø§Ù„Ø®Ø·Ø© Ø¯ÙŠØŸ')) return;
+      if (!sb) return alert('خدمة الحساب مش متاحة دلوقتي، جرب تاني.');
+      if (!confirm('تحذف الخطة دي؟')) return;
 
       const original = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Ø¬Ø§Ø±ÙŠ Ø§Ù„Ø­Ø°Ù...';
+      btn.textContent = 'جاري الحذف...';
       try {
         const { data: authData, error: authError } = await sb.auth.getUser();
         const user = authData && authData.user;
         if (authError || !user) {
-          alert('Ù„Ø§Ø²Ù… ØªØ³Ø¬Ù„ Ø¯Ø®ÙˆÙ„ Ø§Ù„Ø£ÙˆÙ„.');
+          alert('لازم تسجل دخول الأول.');
           location.href = 'login.html';
           return;
         }
@@ -121,12 +121,12 @@
           .eq('id', btn.dataset.del)
           .eq('user_id', user.id);
         if (error) {
-          alert('ØªØ¹Ø°Ø± Ø­Ø°Ù Ø§Ù„Ø®Ø·Ø©ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.');
+          alert('تعذر حذف الخطة، جرب تاني.');
           return;
         }
         await render();
       } catch (err) {
-        alert('Ø­ØµÙ„ Ø®Ø·Ø£ ÙÙŠ Ø§Ù„Ø§ØªØµØ§Ù„ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.');
+        alert('حصل خطأ في الاتصال، جرب تاني.');
       } finally {
         if (btn.isConnected) {
           btn.disabled = false;

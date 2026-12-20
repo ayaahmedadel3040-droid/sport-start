@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ | Sport Start</title>
+  <title>تسجيل الدخول | Sport Start</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/db.js"></script>
@@ -25,22 +25,22 @@
 </head>
 <body>
   <div class="box">
-    <h1 id="title">ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„</h1>
+    <h1 id="title">تسجيل الدخول</h1>
 
     <div id="loginForm">
-      <label id="lblEmail" for="email">Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„</label>
+      <label id="lblEmail" for="email">الإيميل</label>
       <input type="email" id="email" autocomplete="email">
-      <label id="lblPass" for="password">Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯</label>
+      <label id="lblPass" for="password">الباسورد</label>
       <input type="password" id="password" autocomplete="current-password">
-      <button id="loginBtn" type="button">ØªØ³Ø¬ÙŠÙ„ Ø¯Ø®ÙˆÙ„</button>
-      <button id="signupBtn" type="button" class="alt">Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨</button>
-      <button id="forgotBtn" type="button" class="link">Ù†Ø³ÙŠØª Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ØŸ</button>
+      <button id="loginBtn" type="button">تسجيل دخول</button>
+      <button id="signupBtn" type="button" class="alt">إنشاء حساب</button>
+      <button id="forgotBtn" type="button" class="link">نسيت الباسورد؟</button>
     </div>
 
     <div id="resetForm" class="hidden">
-      <label id="lblNew" for="newPass">Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø¬Ø¯ÙŠØ¯</label>
+      <label id="lblNew" for="newPass">الباسورد الجديد</label>
       <input type="password" id="newPass" autocomplete="new-password">
-      <button id="setPassBtn" type="button">Ø­ÙØ¸ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø¬Ø¯ÙŠØ¯</button>
+      <button id="setPassBtn" type="button">حفظ الباسورد الجديد</button>
     </div>
 
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -53,24 +53,24 @@
 
     const T = {
       ar: {
-        title: 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„', email: 'Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„', pass: 'Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯', newPass: 'Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø¬Ø¯ÙŠØ¯',
-        login: 'ØªØ³Ø¬ÙŠÙ„ Ø¯Ø®ÙˆÙ„', signup: 'Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨', forgot: 'Ù†Ø³ÙŠØª Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ØŸ', setPass: 'Ø­ÙØ¸ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø¬Ø¯ÙŠØ¯',
-        toggle: 'English', fill: 'Ø§ÙƒØªØ¨ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ ÙˆØ§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯', needEmail: 'Ø§ÙƒØªØ¨ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø§Ù„Ø£ÙˆÙ„',
-        signedUp: 'ØªÙ… Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ø­Ø³Ø§Ø¨. Ø§ØªØ£ÙƒØ¯ Ù…Ù† Ø¥ÙŠÙ…ÙŠÙ„Ùƒ ÙˆØ¨Ø¹Ø¯ÙŠÙ† Ø³Ø¬Ù‘Ù„ Ø¯Ø®ÙˆÙ„.',
-        resetSent: 'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø±Ø§Ø¨Ø· Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„.',
-        shortPass: 'Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ù„Ø§Ø²Ù… ÙŠÙƒÙˆÙ† 6 Ø­Ø±ÙˆÙ Ø£Ùˆ Ø£ÙƒØªØ±', passSaved: 'ØªÙ… ØªØºÙŠÙŠØ± Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ âœ…',
-        loading: 'Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªÙ†ÙÙŠØ°...', noService: 'Ø®Ø¯Ù…Ø© Ø§Ù„Ø­Ø³Ø§Ø¨ Ù…Ø´ Ù…ØªØ§Ø­Ø© Ø¯Ù„ÙˆÙ‚ØªÙŠØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.',
-        badCreds: 'Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø£Ùˆ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ ØºÙŠØ± ØµØ­ÙŠØ­.', notConfirmed: 'Ù„Ø§Ø²Ù… ØªØ£ÙƒØ¯ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø§Ù„Ø£ÙˆÙ„ Ù…Ù† Ø§Ù„Ø±Ø³Ø§Ù„Ø© Ø§Ù„Ù„ÙŠ ÙˆØµÙ„ØªÙƒ.',
-        tooMany: 'Ù…Ø­Ø§ÙˆÙ„Ø§Øª ÙƒØªÙŠØ±ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ Ø¨Ø¹Ø¯ Ø´ÙˆÙŠØ©.', genericError: 'Ø­ØµÙ„ Ø®Ø·Ø£ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.',
-        signedUpGeneric: 'Ù„Ùˆ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø¯Ù‡ Ø¬Ø¯ÙŠØ¯ØŒ Ù‡ÙŠÙˆØµÙ„Ùƒ Ø±Ø§Ø¨Ø· ØªØ£ÙƒÙŠØ¯ Ø¹Ù„Ù‰ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„.'
+        title: 'تسجيل الدخول', email: 'الإيميل', pass: 'الباسورد', newPass: 'الباسورد الجديد',
+        login: 'تسجيل دخول', signup: 'إنشاء حساب', forgot: 'نسيت الباسورد؟', setPass: 'حفظ الباسورد الجديد',
+        toggle: 'English', fill: 'اكتب الإيميل والباسورد', needEmail: 'اكتب الإيميل الأول',
+        signedUp: 'تم إنشاء الحساب. اتأكد من إيميلك وبعدين سجّل دخول.',
+        resetSent: 'تم إرسال رابط استعادة الباسورد على الإيميل.',
+        shortPass: 'الباسورد لازم يكون 6 حروف أو أكتر', passSaved: 'تم تغيير الباسورد ✅',
+        loading: 'جاري التنفيذ...', noService: 'خدمة الحساب مش متاحة دلوقتي، جرب تاني.',
+        badCreds: 'الإيميل أو الباسورد غير صحيح.', notConfirmed: 'لازم تأكد الإيميل الأول من الرسالة اللي وصلتك.',
+        tooMany: 'محاولات كتير، جرب تاني بعد شوية.', genericError: 'حصل خطأ، جرب تاني.',
+        signedUpGeneric: 'لو الإيميل ده جديد، هيوصلك رابط تأكيد على الإيميل.'
       },
       en: {
         title: 'Sign in', email: 'Email', pass: 'Password', newPass: 'New password',
         login: 'Sign in', signup: 'Create account', forgot: 'Forgot password?', setPass: 'Save new password',
-        toggle: 'Ø¹Ø±Ø¨ÙŠ', fill: 'Enter your email and password', needEmail: 'Enter your email first',
+        toggle: 'عربي', fill: 'Enter your email and password', needEmail: 'Enter your email first',
         signedUp: 'Account created. Check your email, then sign in.',
         resetSent: 'A password reset link was sent to your email.',
-        shortPass: 'Password must be at least 6 characters', passSaved: 'Password updated âœ…',
+        shortPass: 'Password must be at least 6 characters', passSaved: 'Password updated ✅',
         loading: 'Working...', noService: 'Account service is unavailable right now. Please try again.',
         badCreds: 'Incorrect email or password.', notConfirmed: 'Please confirm your email first.',
         tooMany: 'Too many attempts. Please try again later.', genericError: 'Something went wrong. Please try again.',
@@ -185,7 +185,7 @@
       }
     };
 
-    // Ù„Ù…Ø§ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… ÙŠÙØªØ­ Ø§Ù„Ø±Ø§Ø¨Ø· Ù…Ù† Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„
+    // لما المستخدم يفتح الرابط من الإيميل
     if (ssDb) {
       ssDb.auth.onAuthStateChange((event) => {
         if (event === 'PASSWORD_RECOVERY') {
