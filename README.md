@@ -31,19 +31,17 @@
 
 ## 🚀 التشغيل
 
-1. انسخ `.env.example` إلى `.env` واملأ `VITE_SUPABASE_URL` و`VITE_SUPABASE_KEY` (مفتاح publishable فقط، وليس `service_role`).
-2. ولّد إعدادات المتصفح من المتغيرات:
-   ```bash
-   npm run config
-   ```
-   السكربت يقرأ `.env` ثم `.env.local` (الأولوية لـ`.env.local`) ويكتب `assets/js/config.js`، وهو ملف مولّد وغير متتبع في Git.
-3. شغّل المشروع من سيرفر محلي:
+1. لو مفيش `config.js` في الجذر، انسخ `config.example.js` إلى `config.js` واملأ `SUPABASE_URL` و`SUPABASE_KEY` (مفتاح publishable/anon فقط، وليس `service_role`).
+2. شغّل المشروع من سيرفر محلي:
    ```bash
    npx serve .
    ```
-   أو افتح `index.html` بعد توليد `assets/js/config.js`. ميزات الحساب (تسجيل الدخول والخطط المحفوظة) تحتاج إنترنت وإعداد Redirect URLs في Supabase.
+   أو افتح `index.html` مباشرة. ميزات الحساب (تسجيل الدخول والخطط المحفوظة) تحتاج إنترنت وإعداد Redirect URLs في Supabase.
+3. في Supabase Dashboard أضف ضمن Redirect URLs:
+   - `https://ayaahmedadel3040-droid.github.io/sport-start/login.html`
+   - `https://ayaahmedadel3040-droid.github.io/sport-start/workouts.html`
 
-> مفيش حزم خارجية مطلوبة غير Node لتوليد الإعدادات. باقي بيانات الموقع داخل `assets/js/data.js`.
+> لا يحتاج المشروع أي build tool أو framework؛ HTML/CSS/JS عادي وينشر مباشرة على GitHub Pages.
 
 ---
 

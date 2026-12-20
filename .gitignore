@@ -7,4 +7,3 @@ backend-integration.md
 .env
 .env.local
 .env.*.local
-assets/js/config.js

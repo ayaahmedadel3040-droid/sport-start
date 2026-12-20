@@ -1,1 +1,1 @@
-/* نسخة قديمة غير مستخدمة — استخدم assets/js/config.js ثم assets/js/db.js */
+/* نسخة قديمة غير مستخدمة — استخدم config.js ثم assets/js/db.js */
