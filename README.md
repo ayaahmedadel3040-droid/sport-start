@@ -31,17 +31,19 @@
 
 ## 🚀 التشغيل
 
-1. نزّل/انسخ مجلد `sport-start`.
-2. افتح `index.html` بالضغط المزدوج عليه.
+1. انسخ `.env.example` إلى `.env` واملأ `VITE_SUPABASE_URL` و`VITE_SUPABASE_KEY` (مفتاح publishable فقط، وليس `service_role`).
+2. ولّد إعدادات المتصفح من المتغيرات:
+   ```bash
+   npm run config
+   ```
+   السكربت يقرأ `.env` ثم `.env.local` (الأولوية لـ`.env.local`) ويكتب `assets/js/config.js`، وهو ملف مولّد وغير متتبع في Git.
+3. شغّل المشروع من سيرفر محلي:
+   ```bash
+   npx serve .
+   ```
+   أو افتح `index.html` بعد توليد `assets/js/config.js`. ميزات الحساب (تسجيل الدخول والخطط المحفوظة) تحتاج إنترنت وإعداد Redirect URLs في Supabase.
 
-> مفيش Build خطوة، مفيش تثبيت حزم، ومفيش API keys. كل البيانات داخل `assets/js/data.js`.
-
-اختياريًا لتشغيله من سيرفر محلي:
-
-```bash
-# من داخل مجلد sport-start
-npx serve .
-```
+> مفيش حزم خارجية مطلوبة غير Node لتوليد الإعدادات. باقي بيانات الموقع داخل `assets/js/data.js`.
 
 ---
 

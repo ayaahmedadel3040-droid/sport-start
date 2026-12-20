@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>الخطط المحفوظة | Sport Start</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Ø§Ù„Ø®Ø·Ø· Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø© | Sport Start</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/extras.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/db.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html">
-        <img class="brand-logo" src="assets/logo.svg" alt="شعار Sport Start">
-        <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+        <img class="brand-logo" src="assets/logo.svg" alt="Ø´Ø¹Ø§Ø± Sport Start">
+        <span class="brand-text"><strong>Sport<span>Start</span></strong><small>Ø§Ø¨Ø¯Ø£ Ø±ÙŠØ§Ø¶ØªÙƒ</small></span>
       </a>
       <nav class="nav">
-        <a href="workouts.html">التمارين</a>
-        <a href="saved.html" class="active">الخطط المحفوظة</a>
+        <a href="workouts.html">Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†</a>
+        <a href="saved.html" class="active">Ø§Ù„Ø®Ø·Ø· Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø©</a>
       </nav>
     </div>
   </header>
@@ -26,8 +29,8 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <h1>الخطط <span class="gradient-text">المحفوظة</span></h1>
-        <p>خطط التمرين اللي حفظتها على حسابك.</p>
+        <h1>Ø§Ù„Ø®Ø·Ø· <span class="gradient-text">Ø§Ù„Ù…Ø­ÙÙˆØ¸Ø©</span></h1>
+        <p>Ø®Ø·Ø· Ø§Ù„ØªÙ…Ø±ÙŠÙ† Ø§Ù„Ù„ÙŠ Ø­ÙØ¸ØªÙ‡Ø§ Ø¹Ù„Ù‰ Ø­Ø³Ø§Ø¨Ùƒ.</p>
       </div>
     </section>
     <section class="section tight">
@@ -36,40 +39,100 @@
   </main>
 
   <script>
-    const sb = supabase.createClient('https://xpcmgkjsvnogrrsbjwyj.supabase.co', 'sb_publishable_uOJUKCo9OOPsl_pm91mQXQ_PZ0j7H97');
+    const sb = window.ssDb;
     const list = document.getElementById('list');
+    const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
+
+    function planHTML(plan) {
+      if (!Array.isArray(plan)) return '';
+      return plan.map((day) => {
+        const title = esc(day && day.title);
+        const exercises = Array.isArray(day && day.exercises) ? day.exercises : [];
+        return `
+          <div style="margin-bottom:10px">
+            <b>${title}</b>
+            <ul>${exercises.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+          </div>`;
+      }).join('');
+    }
 
     async function render() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) {
-        list.innerHTML = '<p>لازم <a href="login.html">تسجل دخول</a> عشان تشوف خططك.</p>';
+      if (!sb) {
+        list.innerHTML = '<p>Ø®Ø¯Ù…Ø© Ø§Ù„Ø­Ø³Ø§Ø¨ Ù…Ø´ Ù…ØªØ§Ø­Ø© Ø¯Ù„ÙˆÙ‚ØªÙŠØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.</p>';
         return;
       }
-      const { data, error } = await sb.from('workout_plans')
-        .select('*').order('created_at', { ascending: false });
-      if (error) { list.innerHTML = '<p>حصل خطأ: ' + error.message + '</p>'; return; }
-      if (!data.length) { list.innerHTML = '<p>مفيش خطط محفوظة لسه. روح <a href="workouts.html">التمارين</a> واحفظ خطة.</p>'; return; }
+      list.setAttribute('aria-busy', 'true');
+      list.innerHTML = '<p>Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø®Ø·Ø·...</p>';
+      try {
+        const { data: authData, error: authError } = await sb.auth.getUser();
+        const user = authData && authData.user;
+        if (authError || !user) {
+          list.innerHTML = '<p>Ù„Ø§Ø²Ù… <a href="login.html">ØªØ³Ø¬Ù„ Ø¯Ø®ÙˆÙ„</a> Ø¹Ø´Ø§Ù† ØªØ´ÙˆÙ Ø®Ø·Ø·Ùƒ.</p>';
+          return;
+        }
+        const { data, error } = await sb.from('workout_plans')
+          .select('id,title,plan')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+        if (error) {
+          list.innerHTML = '<p>ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø®Ø·Ø·ØŒ Ø¬Ø±Ø¨ ØªØ­Ø¯ÙŠØ« Ø§Ù„ØµÙØ­Ø©.</p>';
+          return;
+        }
+        if (!Array.isArray(data) || !data.length) {
+          list.innerHTML = '<p>Ù…ÙÙŠØ´ Ø®Ø·Ø· Ù…Ø­ÙÙˆØ¸Ø© Ù„Ø³Ù‡. Ø±ÙˆØ­ <a href="workouts.html">Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†</a> ÙˆØ§Ø­ÙØ¸ Ø®Ø·Ø©.</p>';
+          return;
+        }
 
-      list.innerHTML = data.map(p => `
-        <div class="card" style="padding:18px;margin-bottom:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <b>${p.title}</b>
-            <button class="btn btn-ghost btn-sm" data-del="${p.id}" type="button">🗑️ حذف</button>
-          </div>
-          ${p.plan.map(d => `
-            <div style="margin-bottom:10px">
-              <b>${d.title}</b>
-              <ul>${d.exercises.map(e => `<li>${e}</li>`).join('')}</ul>
-            </div>`).join('')}
-        </div>`).join('');
+        list.innerHTML = data.map((p) => `
+          <div class="card" style="padding:18px;margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <b>${esc(p.title)}</b>
+              <button class="btn btn-ghost btn-sm" data-del="${esc(p.id)}" type="button">ðŸ—‘ï¸ Ø­Ø°Ù</button>
+            </div>
+            ${planHTML(p.plan)}
+          </div>`).join('');
+      } catch (err) {
+        list.innerHTML = '<p>Ø­ØµÙ„ Ø®Ø·Ø£ ÙÙŠ Ø§Ù„Ø§ØªØµØ§Ù„ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.</p>';
+      } finally {
+        list.removeAttribute('aria-busy');
+      }
     }
 
     list.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-del]');
-      if (!btn || !confirm('تحذف الخطة دي؟')) return;
-      const { error } = await sb.from('workout_plans').delete().eq('id', btn.dataset.del);
-      if (error) return alert('حصل خطأ: ' + error.message);
-      render();
+      if (!btn) return;
+      if (!sb) return alert('Ø®Ø¯Ù…Ø© Ø§Ù„Ø­Ø³Ø§Ø¨ Ù…Ø´ Ù…ØªØ§Ø­Ø© Ø¯Ù„ÙˆÙ‚ØªÙŠØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.');
+      if (!confirm('ØªØ­Ø°Ù Ø§Ù„Ø®Ø·Ø© Ø¯ÙŠØŸ')) return;
+
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Ø¬Ø§Ø±ÙŠ Ø§Ù„Ø­Ø°Ù...';
+      try {
+        const { data: authData, error: authError } = await sb.auth.getUser();
+        const user = authData && authData.user;
+        if (authError || !user) {
+          alert('Ù„Ø§Ø²Ù… ØªØ³Ø¬Ù„ Ø¯Ø®ÙˆÙ„ Ø§Ù„Ø£ÙˆÙ„.');
+          location.href = 'login.html';
+          return;
+        }
+        const { error } = await sb.from('workout_plans')
+          .delete()
+          .eq('id', btn.dataset.del)
+          .eq('user_id', user.id);
+        if (error) {
+          alert('ØªØ¹Ø°Ø± Ø­Ø°Ù Ø§Ù„Ø®Ø·Ø©ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.');
+          return;
+        }
+        await render();
+      } catch (err) {
+        alert('Ø­ØµÙ„ Ø®Ø·Ø£ ÙÙŠ Ø§Ù„Ø§ØªØµØ§Ù„ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.');
+      } finally {
+        if (btn.isConnected) {
+          btn.disabled = false;
+          btn.textContent = original;
+        }
+      }
     });
 
     render();

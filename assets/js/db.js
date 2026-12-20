@@ -1,4 +1,17 @@
-const SUPABASE_URL = 'https://xpcmgkjsvnogrrsbjwyj.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_uOJUKCo9OOPsl_pm91mQXQ_PZ0j7H97';
-
-window.ssDb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* Sport Start — عميل Supabase موحّد (يتطلب config.js ثم مكتبة supabase-js) */
+(function () {
+  const cfg = window.SS_CONFIG || {};
+  if (!window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_KEY) {
+    console.error('Supabase configuration is missing.');
+    return;
+  }
+  if (!window.ssDb) {
+    window.ssDb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    });
+  }
+})();

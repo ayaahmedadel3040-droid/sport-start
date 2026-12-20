@@ -3,14 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تسجيل الدخول | Sport Start</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ | Sport Start</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/db.js"></script>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background:#111; color:#f5f5f5; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; }
     .box { background:#1c1c1c; padding:28px; border-radius:14px; width:90%; max-width:360px; box-shadow:0 4px 20px rgba(0,0,0,.4); }
     h1 { font-size:1.3rem; text-align:center; margin:0 0 18px; }
     input { width:100%; padding:11px; margin:6px 0 12px; border-radius:8px; border:1px solid #333; background:#111; color:#fff; box-sizing:border-box; }
     button { width:100%; padding:12px; border:0; border-radius:8px; background:#22c55e; color:#000; font-weight:bold; cursor:pointer; margin-top:6px; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
     button.alt { background:#333; color:#fff; }
     .link { background:none; color:#22c55e; text-decoration:underline; padding:8px; margin-top:4px; font-weight:normal; }
     .msg { margin-top:14px; font-size:.9rem; text-align:center; min-height:20px; }
@@ -21,53 +25,60 @@
 </head>
 <body>
   <div class="box">
-    <h1 id="title">تسجيل الدخول</h1>
+    <h1 id="title">ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„</h1>
 
     <div id="loginForm">
-      <label id="lblEmail" for="email">الإيميل</label>
+      <label id="lblEmail" for="email">Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„</label>
       <input type="email" id="email" autocomplete="email">
-      <label id="lblPass" for="password">الباسورد</label>
+      <label id="lblPass" for="password">Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯</label>
       <input type="password" id="password" autocomplete="current-password">
-      <button id="loginBtn" type="button">تسجيل دخول</button>
-      <button id="signupBtn" type="button" class="alt">إنشاء حساب</button>
-      <button id="forgotBtn" type="button" class="link">نسيت الباسورد؟</button>
+      <button id="loginBtn" type="button">ØªØ³Ø¬ÙŠÙ„ Ø¯Ø®ÙˆÙ„</button>
+      <button id="signupBtn" type="button" class="alt">Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨</button>
+      <button id="forgotBtn" type="button" class="link">Ù†Ø³ÙŠØª Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ØŸ</button>
     </div>
 
     <div id="resetForm" class="hidden">
-      <label id="lblNew" for="newPass">الباسورد الجديد</label>
+      <label id="lblNew" for="newPass">Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø¬Ø¯ÙŠØ¯</label>
       <input type="password" id="newPass" autocomplete="new-password">
-      <button id="setPassBtn" type="button">حفظ الباسورد الجديد</button>
+      <button id="setPassBtn" type="button">Ø­ÙØ¸ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø¬Ø¯ÙŠØ¯</button>
     </div>
 
-    <div class="msg" id="msg"></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
     <div class="lang"><a id="toggleLang">English</a></div>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://xpcmgkjsvnogrrsbjwyj.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_uOJUKCo9OOPsl_pm91mQXQ_PZ0j7H97';
-    const ssDb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const SITE = 'https://ayaahmedadel3040-droid.github.io/sport-start';
+    const ssDb = window.ssDb;
+    const SITE = (window.SS_CONFIG && window.SS_CONFIG.SITE_URL) || 'https://ayaahmedadel3040-droid.github.io/sport-start';
 
     const T = {
       ar: {
-        title: 'تسجيل الدخول', email: 'الإيميل', pass: 'الباسورد', newPass: 'الباسورد الجديد',
-        login: 'تسجيل دخول', signup: 'إنشاء حساب', forgot: 'نسيت الباسورد؟', setPass: 'حفظ الباسورد الجديد',
-        toggle: 'English', fill: 'اكتب الإيميل والباسورد', needEmail: 'اكتب الإيميل الأول',
-        signedUp: 'تم إنشاء الحساب. اتأكد من إيميلك وبعدين سجّل دخول.',
-        resetSent: 'تم إرسال رابط استعادة الباسورد على الإيميل.',
-        shortPass: 'الباسورد لازم يكون 6 حروف أو أكتر', passSaved: 'تم تغيير الباسورد ✅'
+        title: 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„', email: 'Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„', pass: 'Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯', newPass: 'Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø¬Ø¯ÙŠØ¯',
+        login: 'ØªØ³Ø¬ÙŠÙ„ Ø¯Ø®ÙˆÙ„', signup: 'Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨', forgot: 'Ù†Ø³ÙŠØª Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ØŸ', setPass: 'Ø­ÙØ¸ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø§Ù„Ø¬Ø¯ÙŠØ¯',
+        toggle: 'English', fill: 'Ø§ÙƒØªØ¨ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ ÙˆØ§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯', needEmail: 'Ø§ÙƒØªØ¨ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø§Ù„Ø£ÙˆÙ„',
+        signedUp: 'ØªÙ… Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ø­Ø³Ø§Ø¨. Ø§ØªØ£ÙƒØ¯ Ù…Ù† Ø¥ÙŠÙ…ÙŠÙ„Ùƒ ÙˆØ¨Ø¹Ø¯ÙŠÙ† Ø³Ø¬Ù‘Ù„ Ø¯Ø®ÙˆÙ„.',
+        resetSent: 'ØªÙ… Ø¥Ø±Ø³Ø§Ù„ Ø±Ø§Ø¨Ø· Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„.',
+        shortPass: 'Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ù„Ø§Ø²Ù… ÙŠÙƒÙˆÙ† 6 Ø­Ø±ÙˆÙ Ø£Ùˆ Ø£ÙƒØªØ±', passSaved: 'ØªÙ… ØªØºÙŠÙŠØ± Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ âœ…',
+        loading: 'Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªÙ†ÙÙŠØ°...', noService: 'Ø®Ø¯Ù…Ø© Ø§Ù„Ø­Ø³Ø§Ø¨ Ù…Ø´ Ù…ØªØ§Ø­Ø© Ø¯Ù„ÙˆÙ‚ØªÙŠØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.',
+        badCreds: 'Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø£Ùˆ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ ØºÙŠØ± ØµØ­ÙŠØ­.', notConfirmed: 'Ù„Ø§Ø²Ù… ØªØ£ÙƒØ¯ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø§Ù„Ø£ÙˆÙ„ Ù…Ù† Ø§Ù„Ø±Ø³Ø§Ù„Ø© Ø§Ù„Ù„ÙŠ ÙˆØµÙ„ØªÙƒ.',
+        tooMany: 'Ù…Ø­Ø§ÙˆÙ„Ø§Øª ÙƒØªÙŠØ±ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ Ø¨Ø¹Ø¯ Ø´ÙˆÙŠØ©.', genericError: 'Ø­ØµÙ„ Ø®Ø·Ø£ØŒ Ø¬Ø±Ø¨ ØªØ§Ù†ÙŠ.',
+        signedUpGeneric: 'Ù„Ùˆ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø¯Ù‡ Ø¬Ø¯ÙŠØ¯ØŒ Ù‡ÙŠÙˆØµÙ„Ùƒ Ø±Ø§Ø¨Ø· ØªØ£ÙƒÙŠØ¯ Ø¹Ù„Ù‰ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„.'
       },
       en: {
         title: 'Sign in', email: 'Email', pass: 'Password', newPass: 'New password',
         login: 'Sign in', signup: 'Create account', forgot: 'Forgot password?', setPass: 'Save new password',
-        toggle: 'عربي', fill: 'Enter your email and password', needEmail: 'Enter your email first',
+        toggle: 'Ø¹Ø±Ø¨ÙŠ', fill: 'Enter your email and password', needEmail: 'Enter your email first',
         signedUp: 'Account created. Check your email, then sign in.',
         resetSent: 'A password reset link was sent to your email.',
-        shortPass: 'Password must be at least 6 characters', passSaved: 'Password updated ✅'
+        shortPass: 'Password must be at least 6 characters', passSaved: 'Password updated âœ…',
+        loading: 'Working...', noService: 'Account service is unavailable right now. Please try again.',
+        badCreds: 'Incorrect email or password.', notConfirmed: 'Please confirm your email first.',
+        tooMany: 'Too many attempts. Please try again later.', genericError: 'Something went wrong. Please try again.',
+        signedUpGeneric: 'If this email is new, a confirmation link will be sent to it.'
       }
     };
     let lang = (new URLSearchParams(location.search).get('lang') === 'en') ? 'en' : 'ar';
+    let busyBtn = null;
 
     function applyLang() {
       const s = T[lang];
@@ -78,10 +89,10 @@
       lblEmail.textContent = s.email;
       lblPass.textContent = s.pass;
       lblNew.textContent = s.newPass;
-      loginBtn.textContent = s.login;
-      signupBtn.textContent = s.signup;
-      forgotBtn.textContent = s.forgot;
-      setPassBtn.textContent = s.setPass;
+      loginBtn.textContent = busyBtn === loginBtn ? s.loading : s.login;
+      signupBtn.textContent = busyBtn === signupBtn ? s.loading : s.signup;
+      forgotBtn.textContent = busyBtn === forgotBtn ? s.loading : s.forgot;
+      setPassBtn.textContent = busyBtn === setPassBtn ? s.loading : s.setPass;
       toggleLang.textContent = s.toggle;
     }
 
@@ -90,54 +101,115 @@
       msg.style.color = ok ? '#22c55e' : '#f87171';
     }
 
+    function setBusy(btn, isBusy) {
+      busyBtn = isBusy ? btn : null;
+      [loginBtn, signupBtn, forgotBtn, setPassBtn].forEach((b) => { if (b) b.disabled = isBusy; });
+      applyLang();
+    }
+
+    function authErrorText(error) {
+      const message = String((error && error.message) || '').toLowerCase();
+      const status = error && error.status;
+      if (message.includes('invalid login credentials')) return T[lang].badCreds;
+      if (message.includes('email not confirmed')) return T[lang].notConfirmed;
+      if (message.includes('rate limit') || status === 429) return T[lang].tooMany;
+      if (message.includes('password')) return T[lang].shortPass;
+      return T[lang].genericError;
+    }
+
     function go() { location.href = 'workouts.html' + (lang === 'en' ? '?lang=en' : ''); }
 
     loginBtn.onclick = async () => {
+      if (!ssDb) return show(T[lang].noService, false);
       const email = email.value.trim();
       const password = document.getElementById('password').value;
       if (!email || !password) return show(T[lang].fill, false);
-      const { error } = await ssDb.auth.signInWithPassword({ email, password });
-      if (error) return show(error.message, false);
-      go();
+      setBusy(loginBtn, true);
+      try {
+        const { error } = await ssDb.auth.signInWithPassword({ email, password });
+        if (error) return show(authErrorText(error), false);
+        go();
+      } catch (err) {
+        show(T[lang].genericError, false);
+      } finally {
+        setBusy(loginBtn, false);
+      }
     };
 
     signupBtn.onclick = async () => {
+      if (!ssDb) return show(T[lang].noService, false);
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
       if (!email || !password) return show(T[lang].fill, false);
-      const { error } = await ssDb.auth.signUp({
-        email, password,
-        options: { emailRedirectTo: SITE + '/workouts.html' }
-      });
-      if (error) return show(error.message, false);
-      show(T[lang].signedUp, true);
+      if (password.length < 6) return show(T[lang].shortPass, false);
+      setBusy(signupBtn, true);
+      try {
+        const { error } = await ssDb.auth.signUp({
+          email, password,
+          options: { emailRedirectTo: SITE + '/workouts.html' }
+        });
+        if (error) {
+          const text = String(error.message || '').toLowerCase();
+          const code = String(error.code || '').toLowerCase();
+          if (text.includes('already registered') || text.includes('already exists') || code.includes('already')) {
+            return show(T[lang].signedUpGeneric, true);
+          }
+          return show(authErrorText(error), false);
+        }
+        show(T[lang].signedUp, true);
+      } catch (err) {
+        show(T[lang].genericError, false);
+      } finally {
+        setBusy(signupBtn, false);
+      }
     };
 
     forgotBtn.onclick = async () => {
+      if (!ssDb) return show(T[lang].noService, false);
       const email = document.getElementById('email').value.trim();
       if (!email) return show(T[lang].needEmail, false);
-      const { error } = await ssDb.auth.resetPasswordForEmail(email, {
-        redirectTo: SITE + '/login.html'
-      });
-      if (error) return show(error.message, false);
-      show(T[lang].resetSent, true);
+      setBusy(forgotBtn, true);
+      try {
+        const { error } = await ssDb.auth.resetPasswordForEmail(email, {
+          redirectTo: SITE + '/login.html'
+        });
+        if (error) {
+          if (error.status === 429 || /rate limit/i.test(error.message || '')) return show(T[lang].tooMany, false);
+          return show(T[lang].resetSent, true);
+        }
+        show(T[lang].resetSent, true);
+      } catch (err) {
+        show(T[lang].genericError, false);
+      } finally {
+        setBusy(forgotBtn, false);
+      }
     };
 
-    // لما المستخدم يفتح الرابط من الإيميل
-    ssDb.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        loginForm.classList.add('hidden');
-        resetForm.classList.remove('hidden');
-      }
-    });
+    // Ù„Ù…Ø§ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… ÙŠÙØªØ­ Ø§Ù„Ø±Ø§Ø¨Ø· Ù…Ù† Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„
+    if (ssDb) {
+      ssDb.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          loginForm.classList.add('hidden');
+          resetForm.classList.remove('hidden');
+        }
+      });
+    }
 
     setPassBtn.onclick = async () => {
+      if (!ssDb) return show(T[lang].noService, false);
       const newPassword = newPass.value;
       if (newPassword.length < 6) return show(T[lang].shortPass, false);
-      const { error } = await ssDb.auth.updateUser({ password: newPassword });
-      if (error) return show(error.message, false);
-      show(T[lang].passSaved, true);
-      setTimeout(go, 1200);
+      setBusy(setPassBtn, true);
+      try {
+        const { error } = await ssDb.auth.updateUser({ password: newPassword });
+        if (error) return show(authErrorText(error), false);
+        show(T[lang].passSaved, true);
+        setTimeout(go, 1200);
+      } catch (err) {
+        show(T[lang].genericError, false);
+      } finally {
+        setBusy(setPassBtn, false);
+      }
     };
 
     toggleLang.onclick = () => {
@@ -146,6 +218,7 @@
     };
 
     applyLang();
+    if (!ssDb) show(T[lang].noService, false);
   </script>
 </body>
 </html>
