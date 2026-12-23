@@ -19,6 +19,11 @@
 
   let favorites = new Set(SS.getFavorites());
   const state = { q: '', filter: 'all', sort: 'default' };
+  const FILTERS = ['all', 'team', 'solo', 'indoor', 'outdoor', 'loss', 'muscle', 'beginner', 'fav'];
+  try {
+    const queryFilter = new URLSearchParams(location.search).get('filter');
+    if (queryFilter && FILTERS.indexOf(queryFilter) > -1) state.filter = queryFilter;
+  } catch (e) {}
 
   const costLabel = { 1: t('منخفضة'), 2: t('متوسطة'), 3: t('مرتفعة') };
   const diffLabel = { 1: t('سهل'), 2: t('متوسط'), 3: t('متقدم') };
@@ -201,6 +206,11 @@
     });
   }
   if (chipsWrap) {
+    if (state.filter !== 'all') {
+      chipsWrap.querySelectorAll('.chip').forEach((c) => {
+        c.classList.toggle('active', c.getAttribute('data-filter') === state.filter);
+      });
+    }
     chipsWrap.addEventListener('click', (e) => {
       const chip = e.target.closest('[data-filter]');
       if (!chip) return;

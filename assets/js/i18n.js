@@ -522,6 +522,14 @@ window.SSI18N = (function () {
     'فيتامينات': 'Vitamins',
     'خفيف': 'Light',
 
+    /* saved page */
+    'الخطط المحفوظة': 'Saved plans',
+    'الخطط المحفوظة | Sport Start': 'Saved Plans | Sport Start',
+    'الخطط': 'Saved',
+    'المحفوظة': 'Plans',
+    'خطط التمرين اللي حفظتها على حسابك.': 'Workout plans saved to your account.',
+    'خطط التمرين اللي حفظتها على حسابك في Sport Start.': 'Workout plans saved to your Sport Start account.',
+
     /* sports categories */
     'رياضات جماعية': 'Team sports',
     'رياضات فردية': 'Individual sports',
@@ -680,6 +688,19 @@ window.SSI18N = (function () {
     }
   }
 
+  /* ---------- Language switch (shared by navbar / bot / login / toggle) ---------- */
+  function setLang(next) {
+    const target = next === EN ? EN : AR;
+    try { localStorage.setItem('ss_lang', JSON.stringify(target)); } catch (e) {}
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('lang', target);
+      location.href = url.href;
+    } catch (e) {
+      try { location.reload(); } catch (e2) {}
+    }
+  }
+
   /* ---------- Language toggle ---------- */
   function injectToggle() {
     const actions = document.querySelector('.header-actions');
@@ -692,15 +713,7 @@ window.SSI18N = (function () {
     btn.setAttribute('aria-label', isEn() ? 'Switch to Arabic' : 'Switch to English');
     btn.title = isEn() ? 'Arabic' : 'English';
     btn.addEventListener('click', () => {
-      const next = isEn() ? AR : EN;
-      try { localStorage.setItem('ss_lang', JSON.stringify(next)); } catch (e) {}
-      try {
-        const url = new URL(location.href);
-        url.searchParams.set('lang', next);
-        location.href = url.href;
-      } catch (e) {
-        location.reload();
-      }
+      setLang(isEn() ? AR : EN);
     });
     actions.insertBefore(btn, actions.firstChild);
   }
@@ -729,6 +742,7 @@ window.SSI18N = (function () {
     t,
     apply,
     localizeData,
+    setLang,
     units,
     gymName(g) { return isEn() && g.enName ? g.enName : g.name; },
     gymSports(g) { return isEn() && g.enSports ? g.enSports : g.sports || []; },

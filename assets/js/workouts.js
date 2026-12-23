@@ -255,6 +255,21 @@
   const exEquip = $('#exEquip');
   const exCount = $('#exCount');
   const exState = { q: '', group: 'all', equip: 'all' };
+  const EX_GROUPS = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio', 'fullbody'];
+  const EX_EQUIP = ['gym', 'home', 'body', 'none'];
+  try {
+    const params = new URLSearchParams(location.search);
+    const qGroup = params.get('group');
+    const qEquip = params.get('equip');
+    if (qGroup && EX_GROUPS.indexOf(qGroup) > -1) {
+      exState.group = qGroup;
+      if (exGroup) exGroup.value = qGroup;
+    }
+    if (qEquip && EX_EQUIP.indexOf(qEquip) > -1) {
+      exState.equip = qEquip;
+      if (exEquip) exEquip.value = qEquip;
+    }
+  } catch (e) {}
 
   const GROUP_LABEL = isEn()
     ? { chest: 'Chest', back: 'Back', legs: 'Legs', shoulders: 'Shoulders', arms: 'Arms', core: 'Core', cardio: 'Cardio', fullbody: 'Full body' }

@@ -24,7 +24,7 @@
         <a href="sports.html">الرياضات</a>
         <a href="chooser.html">اختار رياضتك</a>
         <a href="nutrition.html">التغذية</a>
-        <a href="workouts.html" class="active" aria-current="page">التمارين</a>
+        <a href="workouts.html">التمارين</a>
         <a href="gyms.html">النوادي</a>
       </nav>
       <div class="header-actions">
@@ -223,50 +223,11 @@
   <script src="assets/js/data-en.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/bot-i18n.js"></script>
+  <script src="assets/js/bot-actions.js"></script>
+  <script src="assets/js/navbar.js"></script>
   <script src="assets/js/chatbot.js"></script>
   <script src="assets/js/workouts.js"></script>
-
-  <script>
-    const sb = window.ssDb;
-
-    document.getElementById('savePlan').addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      if (!sb) { alert('خدمة الحساب مش متاحة دلوقتي، جرب تاني.'); return; }
-      const originalLabel = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'جاري الحفظ...';
-      try {
-        const { data: authData, error: authError } = await sb.auth.getUser();
-        const user = authData && authData.user;
-        if (authError || !user) {
-          alert('لازم تسجل دخول الأول');
-          location.href = 'login.html';
-          return;
-        }
-
-        const days = [...document.querySelectorAll('#workoutResult .day-card')].map(card => ({
-          title: card.querySelector('.day-head b').textContent.trim(),
-          exercises: [...card.querySelectorAll('.ex-name')].map(e => e.textContent.trim())
-        }));
-        if (!days.length) { alert('ولّد الخطة الأول'); return; }
-
-        const { error } = await sb.from('workout_plans').insert({
-          user_id: user.id,
-          title: 'خطة ' + new Date().toLocaleDateString('ar-EG'),
-          goal: document.getElementById('wGoal').value,
-          level: document.getElementById('wLevel').value,
-          days: Number(document.getElementById('wDays').value),
-          place: document.querySelector('#wPlace .active').dataset.value,
-          plan: days
-        });
-        alert(error ? 'تعذر حفظ الخطة، جرب تاني.' : 'تم حفظ الخطة ✅');
-      } catch (err) {
-        alert('حصل خطأ في الاتصال، جرب تاني.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalLabel;
-      }
-    });
-  </script>
+  <script src="assets/js/save-plan.js"></script>
 </body>
 </html>

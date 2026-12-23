@@ -1,5 +1,6 @@
-/* Sport Start — انسخ هذا الملف إلى config.js واملأ القيم بمشروع Supabase الخاص بك.
-   ⚠️ لا تضع GEMINI_API_KEY هنا ولا في أي ملف فرونت. مفتاح Gemini يُضبط كـ Secret في Supabase فقط. */
+/* Sport Start — نسخة القيم العامة لملف config.js
+   انسخ هذا الملف إلى config.js واملأ القيم بمشروع Supabase الخاص بك.
+   ⚠️ استخدم فقط Supabase URL + Publishable/Anon Key العامة. لا تضع أي مفاتيح سرية هنا. */
 window.SS_CONFIG = Object.freeze({
   SUPABASE_URL: '',
   SUPABASE_KEY: '',

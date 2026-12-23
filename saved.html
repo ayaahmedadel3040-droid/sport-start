@@ -3,139 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>الخطط المحفوظة | Sport Start</title>
+  <meta name="description" content="خطط التمرين اللي حفظتها على حسابك في Sport Start.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/extras.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
-  <script src="assets/js/db.js"></script>
+  <script src="./assets/js/theme-init.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="index.html" aria-label="Sport Start الرئيسية">
         <img class="brand-logo" src="assets/logo.svg" alt="شعار Sport Start">
         <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
       </a>
-      <nav class="nav">
+      <nav class="nav" id="mainNav" aria-label="القائمة الرئيسية">
+        <a href="index.html">الرئيسية</a>
+        <a href="sports.html">الرياضات</a>
+        <a href="chooser.html">اختار رياضتك</a>
+        <a href="nutrition.html">التغذية</a>
         <a href="workouts.html">التمارين</a>
-        <a href="saved.html" class="active">الخطط المحفوظة</a>
+        <a href="gyms.html">النوادي</a>
       </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="تبديل الوضع">☀️</button>
+        <button class="burger" id="burger" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main>
     <section class="page-hero">
       <div class="container">
+        <div class="breadcrumb"><a href="index.html">الرئيسية</a><span>/</span><span>الخطط المحفوظة</span></div>
         <h1>الخطط <span class="gradient-text">المحفوظة</span></h1>
         <p>خطط التمرين اللي حفظتها على حسابك.</p>
       </div>
     </section>
     <section class="section tight">
-      <div class="container" id="list"></div>
+      <div class="container">
+        <div class="saved-list" id="list" aria-live="polite"></div>
+      </div>
     </section>
   </main>
 
-  <script>
-    const sb = window.ssDb;
-    const list = document.getElementById('list');
-    const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-    const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/logo.svg" alt="Sport Start">
+            <span class="brand-text"><strong>Sport<span>Start</span></strong><small>ابدأ رياضتك</small></span>
+          </a>
+          <p>منصتك العربية المتكاملة لاختيار الرياضة المناسبة، التغذية الذكية، وخطط التمرين — مع كوتش ذكي في أي وقت.</p>
+        </div>
+        <div class="footer-col">
+          <h4>الموقع</h4>
+          <a href="index.html">الرئيسية</a>
+          <a href="sports.html">دليل الرياضات</a>
+          <a href="chooser.html">اختار رياضتك</a>
+          <a href="gyms.html">النوادي والجيمات</a>
+        </div>
+        <div class="footer-col">
+          <h4>الأدوات</h4>
+          <a href="nutrition.html#calculator">حاسبة السعرات</a>
+          <a href="nutrition.html#mealplan">مولّد النظام الغذائي</a>
+          <a href="workouts.html#generator">مولّد التمرين</a>
+          <a href="workouts.html#library">مكتبة التمارين</a>
+        </div>
+        <div class="footer-col">
+          <h4>ابدأ الآن</h4>
+          <a href="chooser.html">اختبار الرياضة</a>
+          <a href="nutrition.html">نظام غذائي</a>
+          <a href="workouts.html">خطة تمرين</a>
+          <button class="link-more" type="button" data-ask="ساعدني أبدأ">اسأل الكوتش</button>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Sport Start — كل الحقوق محفوظة.</span>
+        <span>المحتوى توعوي وليس بديلًا عن استشارة طبية متخصصة.</span>
+      </div>
+    </div>
+  </footer>
 
-    function planHTML(plan) {
-      if (!Array.isArray(plan)) return '';
-      return plan.map((day) => {
-        const title = esc(day && day.title);
-        const exercises = Array.isArray(day && day.exercises) ? day.exercises : [];
-        return `
-          <div style="margin-bottom:10px">
-            <b>${title}</b>
-            <ul>${exercises.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-          </div>`;
-      }).join('');
-    }
-
-    async function render() {
-      if (!sb) {
-        list.innerHTML = '<p>خدمة الحساب مش متاحة دلوقتي، جرب تاني.</p>';
-        return;
-      }
-      list.setAttribute('aria-busy', 'true');
-      list.innerHTML = '<p>جاري تحميل الخطط...</p>';
-      try {
-        const { data: authData, error: authError } = await sb.auth.getUser();
-        const user = authData && authData.user;
-        if (authError || !user) {
-          list.innerHTML = '<p>لازم <a href="login.html">تسجل دخول</a> عشان تشوف خططك.</p>';
-          return;
-        }
-        const { data, error } = await sb.from('workout_plans')
-          .select('id,title,plan')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false });
-        if (error) {
-          list.innerHTML = '<p>تعذر تحميل الخطط، جرب تحديث الصفحة.</p>';
-          return;
-        }
-        if (!Array.isArray(data) || !data.length) {
-          list.innerHTML = '<p>مفيش خطط محفوظة لسه. روح <a href="workouts.html">التمارين</a> واحفظ خطة.</p>';
-          return;
-        }
-
-        list.innerHTML = data.map((p) => `
-          <div class="card" style="padding:18px;margin-bottom:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <b>${esc(p.title)}</b>
-              <button class="btn btn-ghost btn-sm" data-del="${esc(p.id)}" type="button">🗑️ حذف</button>
-            </div>
-            ${planHTML(p.plan)}
-          </div>`).join('');
-      } catch (err) {
-        list.innerHTML = '<p>حصل خطأ في الاتصال، جرب تاني.</p>';
-      } finally {
-        list.removeAttribute('aria-busy');
-      }
-    }
-
-    list.addEventListener('click', async (e) => {
-      const btn = e.target.closest('[data-del]');
-      if (!btn) return;
-      if (!sb) return alert('خدمة الحساب مش متاحة دلوقتي، جرب تاني.');
-      if (!confirm('تحذف الخطة دي؟')) return;
-
-      const original = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'جاري الحذف...';
-      try {
-        const { data: authData, error: authError } = await sb.auth.getUser();
-        const user = authData && authData.user;
-        if (authError || !user) {
-          alert('لازم تسجل دخول الأول.');
-          location.href = 'login.html';
-          return;
-        }
-        const { error } = await sb.from('workout_plans')
-          .delete()
-          .eq('id', btn.dataset.del)
-          .eq('user_id', user.id);
-        if (error) {
-          alert('تعذر حذف الخطة، جرب تاني.');
-          return;
-        }
-        await render();
-      } catch (err) {
-        alert('حصل خطأ في الاتصال، جرب تاني.');
-      } finally {
-        if (btn.isConnected) {
-          btn.disabled = false;
-          btn.textContent = original;
-        }
-      }
-    });
-
-    render();
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-en.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/bot-i18n.js"></script>
+  <script src="assets/js/bot-actions.js"></script>
+  <script src="assets/js/navbar.js"></script>
+  <script src="assets/js/chatbot.js"></script>
+  <script src="assets/js/saved.js"></script>
 </body>
 </html>

@@ -145,10 +145,11 @@
   const recoveryStrength = $('recoveryStrength');
   const recoveryStrengthLabel = $('recoveryStrengthLabel');
 
-  const langToggle = $('langToggle');
+  const langToggle = $('authLangToggle');
 
   const STRENGTH_KEYS = ['strength', 'strengthWeak', 'strengthFair', 'strengthGood', 'strengthStrong'];
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const NEXT_ALLOWED = ['index.html', 'sports.html', 'chooser.html', 'nutrition.html', 'workouts.html', 'gyms.html', 'saved.html'];
   const submitButtons = [
     { btn: loginSubmit, key: 'loginSubmit' },
     { btn: signupSubmit, key: 'signupSubmit' },
@@ -183,8 +184,59 @@
 
   const SITE = getSiteUrl();
 
+  /* ---------- التحقق من next (صفحات الموقع فقط، نفس الأصل) ---------- */
+  function safeNext(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    const value = raw.trim();
+    if (!value || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value) || value.indexOf('//') === 0 || value.indexOf('\\') > -1) return '';
+    try {
+      const base = new URL('./', location.href);
+      const url = new URL(value, base);
+      if (url.origin !== base.origin) return '';
+      if (url.pathname.indexOf(base.pathname) !== 0) return '';
+      const rel = url.pathname.slice(base.pathname.length);
+      if (NEXT_ALLOWED.indexOf(rel) === -1) return '';
+      return rel + url.search + url.hash;
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function nextTarget() {
+    let raw = '';
+    try { raw = new URLSearchParams(location.search).get('next') || ''; } catch (err) { raw = ''; }
+    return safeNext(raw);
+  }
+
+  function withLang(url) {
+    if (lang !== 'en') return url;
+    const hashIdx = url.indexOf('#');
+    const hash = hashIdx > -1 ? url.slice(hashIdx) : '';
+    const before = hashIdx > -1 ? url.slice(0, hashIdx) : url;
+    if (/([?&])lang=/.test(before)) return url;
+    return before + (before.indexOf('?') > -1 ? '&' : '?') + 'lang=en' + hash;
+  }
+
+  function signupRedirectUrl() {
+    const next = nextTarget();
+    return SITE + '/' + (next || 'workouts.html');
+  }
+
+  let redirecting = false;
   function go() {
-    location.href = './workouts.html' + (lang === 'en' ? '?lang=en' : '');
+    if (redirecting) return;
+    redirecting = true;
+    location.href = withLang(nextTarget() || './workouts.html');
+  }
+
+  function isRecoveryUrl() {
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.get('type') === 'recovery' || q.get('error_description') || q.get('code')) return true;
+      const hash = location.hash || '';
+      if (/type=recovery/.test(hash) || /error_description=/.test(hash) || /access_token=/.test(hash)) return true;
+    } catch (err) { /* ignore */ }
+    return false;
   }
 
   /* ---------- الترجمة ---------- */
@@ -517,7 +569,7 @@
         password: signupPassword.value,
         options: {
           data: { full_name: signupName.value.trim() },
-          emailRedirectTo: SITE + '/workouts.html'
+          emailRedirectTo: signupRedirectUrl()
         }
       });
       if (error) {
@@ -578,9 +630,22 @@
 
   /* ---------- استعادة الباسورد من رابط الإيميل ---------- */
   if (ssDb) {
-    ssDb.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') enterRecoveryMode();
+    ssDb.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        enterRecoveryMode();
+        return;
+      }
+      if (event === 'SIGNED_IN' && session && !recoveryMode && !isRecoveryUrl()) go();
     });
+    if (isRecoveryUrl()) {
+      /* رابط استعادة: نعرض شاشة الباسورد الجديد فورًا ونمنع أي تحويل تلقائي */
+      enterRecoveryMode();
+    } else {
+      Promise.resolve(ssDb.auth.getSession()).then((res) => {
+        const session = res && res.data && res.data.session;
+        if (session && !recoveryMode && !isRecoveryUrl()) go();
+      }).catch(() => {});
+    }
   }
 
   recoveryForm.addEventListener('submit', async (e) => {
@@ -613,17 +678,24 @@
   });
 
   /* ---------- تبديل اللغة ---------- */
-  langToggle.addEventListener('click', () => {
-    lang = lang === 'ar' ? 'en' : 'ar';
-    try { localStorage.setItem('ss_lang', JSON.stringify(lang)); } catch (err) { /* ignore */ }
-    applyLang();
-  });
+  if (langToggle) {
+    langToggle.addEventListener('click', () => {
+      const next = lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('ss_lang', JSON.stringify(next)); } catch (err) { /* ignore */ }
+      if (window.SSI18N && typeof window.SSI18N.setLang === 'function') {
+        window.SSI18N.setLang(next);
+        return;
+      }
+      lang = next;
+      applyLang();
+    });
+  }
 
   /* ---------- التهيئة ---------- */
   updateStrength(signupPassword, signupStrength, signupStrengthLabel);
   updateStrength(recoveryPassword, recoveryStrength, recoveryStrengthLabel);
   applyLang();
-  selectTab('login');
+  if (!recoveryMode) selectTab('login');
 
   if (!ssDb) showFormMessage(loginMessage, 'noService', 'error');
 })();

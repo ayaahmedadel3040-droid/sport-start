@@ -153,6 +153,17 @@ const SS = (() => {
     /* قائمة الموبايل */
     const burger = $('#burger');
     const nav = $('#mainNav');
+    if (nav) {
+      /* تفعيل رابط الصفحة الحالية في الهيدر المشترك */
+      const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+      nav.querySelectorAll('a[href]').forEach((a) => {
+        const href = (a.getAttribute('href') || '').split(/[?#]/)[0].toLowerCase();
+        const active = href === currentFile;
+        a.classList.toggle('active', active);
+        if (active) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+    }
     if (burger && nav) {
       burger.addEventListener('click', () => {
         const isOpen = nav.classList.toggle('open');
