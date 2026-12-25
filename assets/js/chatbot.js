@@ -148,7 +148,13 @@
       cardio: 'wo.muscleCardio', fullbody: 'wo.muscleFullbody'
     };
     const LEVEL_KEYS = { beginner: 'wo.levelBeginner', intermediate: 'wo.levelIntermediate', advanced: 'wo.levelAdvanced' };
+    const GUIDE_LEVEL_KEYS = { 1: 'wo.levelBeginner', 2: 'wo.levelIntermediate', 3: 'wo.levelAdvanced' };
     const WO_GOAL_KEYS = { loss: 'wo.goalLoss', muscle: 'wo.goalMuscle', fitness: 'wo.goalFitness', strength: 'wo.goalStrength' };
+    const GUIDE_MUSCLE_KEYS = {
+      chest: 'guide.muscleChest', back: 'guide.muscleBack', shoulders: 'guide.muscleShoulders',
+      biceps: 'guide.muscleBiceps', triceps: 'guide.muscleTriceps', legs: 'guide.muscleLegs', abs: 'guide.muscleAbs'
+    };
+    const EQUIP_KEYS = { gym: 'guide.equipGym', home: 'guide.equipHome', body: 'guide.equipBody', none: 'guide.equipNone' };
 
     function el(tag, className, text) {
       const node = document.createElement(tag);
@@ -206,6 +212,117 @@
 
     function getExercises() {
       return (window.SPORT_DATA && window.SPORT_DATA.EXERCISES) || [];
+    }
+
+    function callGuideAction(name, payload) {
+      try {
+        const map = Actions && Actions.actions;
+        if (map && typeof map[name] === 'function') return map[name](payload);
+      } catch (e) {}
+      return { ok: false, error: 'unknown_action' };
+    }
+
+    function getGuide(data) {
+      const g = (data && data.guide) || {};
+      const muscle = typeof g.muscle === 'string' && GUIDE_MUSCLE_KEYS[g.muscle] ? g.muscle : null;
+      const exerciseId = typeof g.exerciseId === 'string' && /^[a-z0-9-]{1,60}$/.test(g.exerciseId) ? g.exerciseId : null;
+      return { muscle: muscle, exerciseId: exerciseId };
+    }
+
+    function guideExerciseFor(data) {
+      const g = getGuide(data);
+      if (!g.muscle || !g.exerciseId) return null;
+      const res = callGuideAction('guideExercise', { muscle: g.muscle, id: g.exerciseId });
+      if (!res || !res.ok || !res.exercise) return null;
+      if (res.exercise.muscle !== g.muscle || res.exercise.id !== g.exerciseId) return null;
+      return res.exercise;
+    }
+
+    function guideSafeMedia(media) {
+      try {
+        if (window.SSBotActions && typeof window.SSBotActions.safeGuideMedia === 'function') {
+          return window.SSBotActions.safeGuideMedia(media);
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function buildGuideSoon() {
+      return el('div', 'guide-media-soon', T('guide.demoSoon'));
+    }
+
+    function buildGuideCard(info) {
+      const g = getGuide({ guide: info });
+      if (!g.muscle || !g.exerciseId) return null;
+      const ex = guideExerciseFor({ guide: g });
+      if (!ex) return null;
+      const lang = currentLang();
+      const name = ex.name && (ex.name[lang] || ex.name.ar || ex.name.en);
+      if (!name) return null;
+      const tips = ex.tips && (ex.tips[lang] || ex.tips.ar || ex.tips.en);
+      const card = el('div', 'guide-card');
+      card.dataset.muscle = ex.muscle;
+      card.dataset.exercise = ex.id;
+
+      const head = el('div', 'guide-head');
+      head.appendChild(el('div', 'guide-title', '🏋️ ' + name));
+      const meta = el('div', 'guide-meta');
+      if (EQUIP_KEYS[ex.equipment]) meta.appendChild(el('span', 'guide-chip', T(EQUIP_KEYS[ex.equipment])));
+      if (GUIDE_LEVEL_KEYS[ex.level]) meta.appendChild(el('span', 'guide-chip', T(GUIDE_LEVEL_KEYS[ex.level])));
+      if (meta.children.length) head.appendChild(meta);
+      card.appendChild(head);
+
+      const media = guideSafeMedia(ex.media);
+      if (media) {
+        const wrap = el('div', 'guide-media guide-media-' + media.type);
+        if (media.type === 'image') {
+          const img = document.createElement('img');
+          img.setAttribute('loading', 'lazy');
+          img.setAttribute('decoding', 'async');
+          img.alt = T('guide.mediaAlt', { name: name });
+          img.addEventListener('error', function () {
+            if (wrap.parentNode) wrap.parentNode.replaceChild(buildGuideSoon(), wrap);
+          });
+          img.src = media.src;
+          wrap.appendChild(img);
+        } else if (media.type === 'video') {
+          const video = document.createElement('video');
+          video.setAttribute('controls', '');
+          video.setAttribute('preload', 'none');
+          video.setAttribute('playsinline', '');
+          video.setAttribute('aria-label', T('guide.mediaAlt', { name: name }));
+          video.addEventListener('error', function () {
+            if (wrap.parentNode) wrap.parentNode.replaceChild(buildGuideSoon(), wrap);
+          });
+          video.src = media.src;
+          wrap.appendChild(video);
+        } else if (media.type === 'youtube') {
+          const frame = document.createElement('iframe');
+          frame.setAttribute('src', media.src);
+          frame.setAttribute('loading', 'lazy');
+          frame.setAttribute('title', T('guide.mediaAlt', { name: name }));
+          frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+          frame.setAttribute('allowfullscreen', '');
+          frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          wrap.appendChild(frame);
+        }
+        card.appendChild(wrap);
+      } else {
+        card.appendChild(buildGuideSoon());
+      }
+
+      const list = Array.isArray(tips)
+        ? tips.filter(function (tip) { return typeof tip === 'string' && tip.trim(); })
+        : [];
+      if (list.length) {
+        const tipsBox = el('div', 'guide-tips');
+        tipsBox.appendChild(el('div', 'guide-tips-title', T('guide.tipsTitle')));
+        const ul = el('ul', 'guide-tips-list');
+        list.forEach(function (tip) { ul.appendChild(el('li', '', tip)); });
+        tipsBox.appendChild(ul);
+        card.appendChild(tipsBox);
+      }
+      return card;
     }
 
     function sportById(id) {
@@ -396,16 +513,14 @@
       const avatar = el('div', 'msg-avatar', entry.role === 'user' ? T('bot.userInitial') : '🏅');
       avatar.setAttribute('aria-hidden', 'true');
       const bubble = el('div', 'msg-bubble');
-      bubble.appendChild(el('div', 'msg-text', entry.text));
-      /* TEMP-UPLOAD: START */
-      if (entry.role === 'bot' && entry.upload === true) {
-        const uploadMount = el('div', 'chat-upload-mount');
-        bubble.appendChild(uploadMount);
-        if (window.SS_UPLOAD && typeof window.SS_UPLOAD.render === 'function') {
-          try { window.SS_UPLOAD.render(uploadMount); } catch (e) {}
-        }
+      const guideInfo = entry.role === 'bot' && entry.guide ? entry.guide : null;
+      const guideCard = guideInfo ? buildGuideCard(guideInfo) : null;
+      if (guideCard) {
+        row.classList.add('msg-guide');
+        bubble.classList.add('msg-bubble-guide');
+        bubble.appendChild(guideCard);
       }
-      /* TEMP-UPLOAD: END */
+      else bubble.appendChild(el('div', 'msg-text', entry.text || (guideInfo ? T('guide.notFound') : '')));
       if (entry.role === 'bot' && entry.input && !entry.input.done) {
         bubble.appendChild(buildInputForm(entry));
       }
@@ -414,9 +529,13 @@
       msgsEl.appendChild(row);
     }
 
-    function appendMessage(role, text, input) {
+    function appendMessage(role, text, input, guide) {
       const entry = { role: role === 'user' ? 'user' : 'bot', text: plainText(text) };
       if (input) entry.input = input;
+      if (guide) {
+        const safeGuide = getGuide({ guide: guide });
+        if (safeGuide.muscle && safeGuide.exerciseId) entry.guide = safeGuide;
+      }
       state.history.push(entry);
       if (state.history.length > MAX_HISTORY) state.history.splice(0, state.history.length - MAX_HISTORY);
       renderMessage(entry);
@@ -590,7 +709,7 @@
       const nextScreen = cfg.field === 'age' ? 'calc.height' : cfg.field === 'height' ? 'calc.weight' : 'calc.activity';
       state.screen = nextScreen;
       const prompt = promptFor(nextScreen, state.data);
-      if (prompt && prompt.text) appendMessage('bot', prompt.text, prompt.input);
+      if (prompt && (prompt.text || prompt.guide)) appendMessage('bot', prompt.text, prompt.input, prompt.guide);
       saveState();
       renderControls();
       scrollBottom();
@@ -748,9 +867,6 @@
     function promptFor(screen, data) {
       const d = data || {};
       switch (screen) {
-        /* TEMP-UPLOAD: START */
-        case 'workoutEval': return { text: '' };
-        /* TEMP-UPLOAD: END */
         case 'menu': return { text: T('bot.menuTitle') };
         case 'calc.sex': return { text: T('calc.intro') };
         case 'calc.age':
@@ -791,6 +907,18 @@
         case 'wo.level': return { text: T('wo.askLevel') };
         case 'wo.result': return { text: workoutResultText(d) };
         case 'wo.empty': return { text: T('wo.empty') };
+        case 'guide.muscle': return { text: T('guide.askMuscle') };
+        case 'guide.list': {
+          const g = getGuide(d);
+          if (!g.muscle) return { text: T('guide.askMuscle') };
+          return { text: T('guide.listTitle', { muscle: stripLead(T(GUIDE_MUSCLE_KEYS[g.muscle])) }) };
+        }
+        case 'guide.exercise': {
+          const g = getGuide(d);
+          const ex = guideExerciseFor(d);
+          if (!ex) return { text: T('guide.notFound') };
+          return { text: '', guide: { muscle: g.muscle, exerciseId: g.exerciseId } };
+        }
         case 'favorites': return { text: favoritesText() };
         case 'favorites.remove':
           return { text: favoriteSports().length ? T('fav.removeTitle') : T('fav.noneToRemove') };
@@ -809,13 +937,9 @@
       switch (screen) {
         case 'menu':
           return [
-            /* TEMP-UPLOAD: START */
-            ...(window.SS_UPLOAD && typeof window.SS_UPLOAD.render === 'function'
-              ? [{ label: T('upload.menu'), action: 'workoutEval' }]
-              : []),
-            /* TEMP-UPLOAD: END */
             { label: T('bot.menuCalc'), action: 'go', screen: 'calc.sex', patch: { calc: {} } },
             { label: T('bot.menuWorkouts'), action: 'go', screen: 'wo.goal', patch: { workout: {} } },
+            { label: T('bot.menuGuide'), action: 'go', screen: 'guide.muscle', patch: { guide: {} } },
             { label: T('bot.menuPlans'), action: 'plans' },
             { label: T('bot.menuFavorites'), action: 'go', screen: 'favorites' },
             { label: T('bot.menuAccount'), action: 'account' },
@@ -878,6 +1002,33 @@
             { label: T('wo.openGenerator'), action: 'run', name: 'openWorkoutGenerator' },
             { label: T('wo.changeMuscle'), action: 'woChangeMuscle' },
             { label: T('wo.restart'), action: 'woRestart' }
+          ];
+        }
+        case 'guide.muscle': {
+          const res = callGuideAction('guideMuscles');
+          const muscles = res && res.ok && Array.isArray(res.muscles) ? res.muscles : [];
+          return muscles.map(function (m) {
+            return { label: T(GUIDE_MUSCLE_KEYS[m.key]), action: 'guideOpen', muscle: m.key };
+          }).filter(function (desc) { return desc.label; });
+        }
+        case 'guide.list': {
+          const g = getGuide(d);
+          const res = g.muscle ? callGuideAction('guideExercises', g.muscle) : null;
+          const list = res && res.ok && Array.isArray(res.exercises) ? res.exercises : [];
+          if (!list.length) return repliesFor('guide.muscle', {});
+          const lang = currentLang();
+          return list.map(function (ex) {
+            const label = ex.name && (ex.name[lang] || ex.name.ar || ex.name.en);
+            return { label: label || ex.id, action: 'guideShow', muscle: ex.muscle, id: ex.id };
+          });
+        }
+        case 'guide.exercise': {
+          if (!guideExerciseFor(d)) return repliesFor('guide.muscle', {});
+          const g = getGuide(d);
+          return [
+            { label: T('guide.another'), action: 'guideAnother', muscle: g.muscle, id: g.exerciseId },
+            { label: T('guide.back'), action: 'guideBack' },
+            { label: T('guide.mainMenu'), action: 'guideHome' }
           ];
         }
         case 'favorites': {
@@ -995,17 +1146,6 @@
       else saveState();
     }
 
-    /* TEMP-UPLOAD: START */
-    function appendWorkoutEval() {
-      const entry = { role: 'bot', text: '', upload: true };
-      state.history.push(entry);
-      if (state.history.length > MAX_HISTORY) state.history.splice(0, state.history.length - MAX_HISTORY);
-      renderMessage(entry);
-      scrollBottom();
-      saveState();
-    }
-    /* TEMP-UPLOAD: END */
-
     function showScreen(screen, patch, textOverride) {
       retirePendingInputs();
       if (patch) {
@@ -1014,12 +1154,7 @@
       state.screen = screen;
       const prompt = promptFor(screen, state.data) || {};
       const text = textOverride !== undefined ? textOverride : prompt.text;
-      if (text) appendMessage('bot', text, prompt.input);
-      /* TEMP-UPLOAD: START */
-      if (screen === 'workoutEval' && window.SS_UPLOAD && typeof window.SS_UPLOAD.render === 'function') {
-        appendWorkoutEval();
-      }
-      /* TEMP-UPLOAD: END */
+      if (text || prompt.guide) appendMessage('bot', text, prompt.input, prompt.guide);
       saveState();
       renderControls();
       scrollBottom();
@@ -1042,7 +1177,7 @@
       state.screen = typeof prev.screen === 'string' && prev.screen ? prev.screen : 'menu';
       state.data = prev.data && typeof prev.data === 'object' ? clone(prev.data) : {};
       const prompt = promptFor(state.screen, state.data);
-      if (prompt && prompt.text) appendMessage('bot', prompt.text, prompt.input);
+      if (prompt && (prompt.text || prompt.guide)) appendMessage('bot', prompt.text, prompt.input, prompt.guide);
       saveState();
       renderControls();
       scrollBottom();
@@ -1214,14 +1349,6 @@
     function onQuickClick(desc) {
       if (!desc || busy) return;
       const action = desc.action;
-      /* TEMP-UPLOAD: START */
-      if (action === 'workoutEval') {
-        if (window.SS_UPLOAD && typeof window.SS_UPLOAD.render === 'function') {
-          transition(desc.label, 'workoutEval');
-        }
-        return;
-      }
-      /* TEMP-UPLOAD: END */
       if (action === 'go') {
         transition(desc.label, desc.screen, desc.patch || null);
         return;
@@ -1291,6 +1418,44 @@
         transition(desc.label, 'wo.goal', { workout: {} });
         return;
       }
+      if (action === 'guideOpen') {
+        if (!GUIDE_MUSCLE_KEYS[desc.muscle]) return;
+        const res = callGuideAction('guideExercises', desc.muscle);
+        if (!res || !res.ok) return;
+        transition(desc.label, 'guide.list', { guide: { muscle: desc.muscle, exerciseId: null } });
+        return;
+      }
+      if (action === 'guideShow') {
+        const g = getGuide(state.data);
+        if (!g.muscle || !desc.id) return;
+        const res = callGuideAction('guideExercise', { muscle: g.muscle, id: desc.id });
+        if (!res || !res.ok || !res.exercise || res.exercise.muscle !== g.muscle) return;
+        transition(desc.label, 'guide.exercise', { guide: { muscle: g.muscle, exerciseId: res.exercise.id } });
+        return;
+      }
+      if (action === 'guideAnother') {
+        const g = getGuide(state.data);
+        if (!g.muscle || !g.exerciseId) return;
+        const res = callGuideAction('guideNextExercise', { muscle: g.muscle, id: g.exerciseId });
+        if (!res || !res.ok || !res.exercise || res.exercise.muscle !== g.muscle) return;
+        /* تمرين تاني = تنقّل جانبي في نفس القائمة من غير ما يزوّد خطوات الرجوع */
+        appendMessage('user', desc.label);
+        showScreen('guide.exercise', { guide: { muscle: g.muscle, exerciseId: res.exercise.id } });
+        return;
+      }
+      if (action === 'guideBack') {
+        const g = getGuide(state.data);
+        if (state.stack.length) {
+          goBack();
+          return;
+        }
+        if (g.muscle) showScreen('guide.list', { guide: { muscle: g.muscle, exerciseId: null } });
+        return;
+      }
+      if (action === 'guideHome') {
+        goHome();
+        return;
+      }
       if (action === 'showSport') {
         transition(desc.label, 'sport', { sportId: desc.id });
         return;
@@ -1356,6 +1521,12 @@
       fresh.history = Array.isArray(parsed.history)
         ? parsed.history.filter(function (entry) { return entry && (entry.role === 'user' || entry.role === 'bot'); })
         : [];
+      fresh.history.forEach(function (entry) {
+        if (!entry.guide) return;
+        const safeGuide = entry.role === 'bot' ? getGuide({ guide: entry.guide }) : { muscle: null, exerciseId: null };
+        if (safeGuide.muscle && safeGuide.exerciseId) entry.guide = safeGuide;
+        else delete entry.guide;
+      });
       if (fresh.history.length > MAX_HISTORY) fresh.history = fresh.history.slice(fresh.history.length - MAX_HISTORY);
       /* لو فيه أكثر من حقل إدخال غير منتهي من جلسة قديمة، نسيب الأحدث بس ونقفل الباقي */
       let lastPending = -1;

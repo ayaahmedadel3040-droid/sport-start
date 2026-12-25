@@ -10,6 +10,7 @@
   const SPORT_FILTERS = ['all', 'team', 'solo', 'indoor', 'outdoor', 'loss', 'muscle', 'beginner', 'fav'];
   const EX_GROUPS = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio', 'fullbody'];
   const EX_EQUIP = ['gym', 'home', 'body', 'none'];
+  const GUIDE_MUSCLES = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'legs', 'abs'];
 
   const store = {
     get(key, fallback) {
@@ -252,6 +253,105 @@
     }
   }
 
+  /* ---------- دليل التمارين (Exercise Guide) ---------- */
+  function guideList() {
+    const data = window.SS_EXERCISE_GUIDE;
+    return data && Array.isArray(data.EXERCISES) ? data.EXERCISES : [];
+  }
+
+  function guideName(value) {
+    const out = { ar: '', en: '' };
+    if (!value || typeof value !== 'object') return out;
+    ['ar', 'en'].forEach(function (lang) {
+      if (typeof value[lang] === 'string') out[lang] = value[lang].trim();
+    });
+    return out;
+  }
+
+  function guideTips(value) {
+    const out = { ar: [], en: [] };
+    if (!value || typeof value !== 'object') return out;
+    ['ar', 'en'].forEach(function (lang) {
+      if (!Array.isArray(value[lang])) return;
+      out[lang] = value[lang]
+        .filter(function (tip) { return typeof tip === 'string' && tip.trim(); })
+        .map(function (tip) { return tip.trim(); });
+    });
+    return out;
+  }
+
+  /* التحقق من ميديا التمرين: مسار نسبي داخل ./media/exercises فقط أو يوتيوب privacy-friendly */
+  function safeGuideMedia(media) {
+    if (!media || typeof media !== 'object') return null;
+    const type = typeof media.type === 'string' ? media.type.trim().toLowerCase() : '';
+    const src = typeof media.src === 'string' ? media.src.trim() : '';
+    if (!src) return null;
+    if (type === 'youtube') {
+      if (/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}(?:[?&][A-Za-z0-9_=%&.-]*)?$/.test(src)) {
+        return { type: 'youtube', src: src };
+      }
+      return null;
+    }
+    if (type !== 'image' && type !== 'video') return null;
+    if (!/^\.\/media\/exercises\/[a-z0-9-]+\/[a-z0-9-]+\.(?:jpe?g|png|webp|gif|mp4|webm|ogg)$/i.test(src)) return null;
+    const allowedExt = type === 'image' ? /\.(?:jpe?g|png|webp|gif)$/i : /\.(?:mp4|webm|ogg)$/i;
+    if (!allowedExt.test(src)) return null;
+    return { type: type, src: src };
+  }
+
+  function sanitizeGuideExercise(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+    const muscle = typeof raw.muscle === 'string' ? raw.muscle.trim() : '';
+    if (!/^[a-z0-9-]{1,60}$/.test(id) || GUIDE_MUSCLES.indexOf(muscle) === -1) return null;
+    const name = guideName(raw.name);
+    if (!name.ar || !name.en) return null;
+    const level = Number(raw.level);
+    let media = safeGuideMedia(raw.media);
+    if (media && media.type !== 'youtube') {
+      const expected = './media/exercises/' + muscle + '/' + id + '.';
+      if (media.src.indexOf(expected) !== 0) media = null;
+    }
+    return {
+      id: id,
+      muscle: muscle,
+      name: name,
+      media: media,
+      tips: guideTips(raw.tips),
+      equipment: EX_EQUIP.indexOf(raw.equipment) > -1 ? raw.equipment : 'none',
+      level: level === 1 || level === 2 || level === 3 ? level : 1
+    };
+  }
+
+  function guideMusclesList() {
+    const items = guideList().map(sanitizeGuideExercise).filter(Boolean);
+    return GUIDE_MUSCLES.map(function (key) {
+      return { key: key, count: items.filter(function (ex) { return ex.muscle === key; }).length };
+    }).filter(function (item) { return item.count > 0; });
+  }
+
+  function guideExercisesList(muscle) {
+    if (GUIDE_MUSCLES.indexOf(muscle) === -1) return [];
+    return guideList().map(sanitizeGuideExercise).filter(function (ex) {
+      return ex && ex.muscle === muscle;
+    });
+  }
+
+  function guideLocate(payload) {
+    const p = typeof payload === 'string' ? { id: payload } : (payload || {});
+    const id = typeof p.id === 'string' ? p.id.trim() : '';
+    const muscle = typeof p.muscle === 'string' ? p.muscle.trim() : '';
+    if (!id) return null;
+    const keys = muscle ? [muscle] : GUIDE_MUSCLES;
+    for (let k = 0; k < keys.length; k += 1) {
+      const list = guideExercisesList(keys[k]);
+      for (let i = 0; i < list.length; i += 1) {
+        if (list[i].id === id) return { exercise: list[i], index: i, total: list.length, list: list };
+      }
+    }
+    return null;
+  }
+
   /* ---------- خريطة الأوامر ---------- */
   const actions = {
     openPage(payload) {
@@ -280,6 +380,29 @@
       if (EX_GROUPS.indexOf(opts.group) > -1) query.group = opts.group;
       if (EX_EQUIP.indexOf(opts.equip) > -1) query.equip = opts.equip;
       return navigate('workouts.html', { query: query, hash: 'library' });
+    },
+
+    /* دليل التمارين: أوامر قراءة البيانات مع تنقية الميديا */
+    guideMuscles() {
+      return { ok: true, muscles: guideMusclesList() };
+    },
+    guideExercises(muscle) {
+      const key = typeof muscle === 'string' ? muscle.trim() : '';
+      if (GUIDE_MUSCLES.indexOf(key) === -1) return { ok: false, error: 'invalid_muscle', exercises: [] };
+      const list = guideExercisesList(key);
+      if (!list.length) return { ok: false, error: 'empty_muscle', exercises: [] };
+      return { ok: true, muscle: key, exercises: list };
+    },
+    guideExercise(payload) {
+      const found = guideLocate(payload);
+      if (!found) return { ok: false, error: 'not_found' };
+      return { ok: true, exercise: found.exercise, index: found.index, total: found.total };
+    },
+    guideNextExercise(payload) {
+      const found = guideLocate(payload);
+      if (!found || !found.total) return { ok: false, error: 'not_found' };
+      const nextIndex = (found.index + 1) % found.total;
+      return { ok: true, exercise: found.list[nextIndex], index: nextIndex, total: found.total };
     },
 
     addFavorite(id) { return setFavorite(id, true); },
@@ -341,6 +464,7 @@
     currentRelative,
     loginUrl,
     navigate,
-    isEn
+    isEn,
+    safeGuideMedia
   };
 })();
