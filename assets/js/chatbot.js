@@ -397,6 +397,15 @@
       avatar.setAttribute('aria-hidden', 'true');
       const bubble = el('div', 'msg-bubble');
       bubble.appendChild(el('div', 'msg-text', entry.text));
+      /* TEMP-UPLOAD: START */
+      if (entry.role === 'bot' && entry.upload === true) {
+        const uploadMount = el('div', 'chat-upload-mount');
+        bubble.appendChild(uploadMount);
+        if (window.SS_UPLOAD && typeof window.SS_UPLOAD.render === 'function') {
+          try { window.SS_UPLOAD.render(uploadMount); } catch (e) {}
+        }
+      }
+      /* TEMP-UPLOAD: END */
       if (entry.role === 'bot' && entry.input && !entry.input.done) {
         bubble.appendChild(buildInputForm(entry));
       }
@@ -739,6 +748,9 @@
     function promptFor(screen, data) {
       const d = data || {};
       switch (screen) {
+        /* TEMP-UPLOAD: START */
+        case 'workoutEval': return { text: '' };
+        /* TEMP-UPLOAD: END */
         case 'menu': return { text: T('bot.menuTitle') };
         case 'calc.sex': return { text: T('calc.intro') };
         case 'calc.age':
@@ -797,6 +809,11 @@
       switch (screen) {
         case 'menu':
           return [
+            /* TEMP-UPLOAD: START */
+            ...(window.SS_UPLOAD && typeof window.SS_UPLOAD.render === 'function'
+              ? [{ label: T('upload.menu'), action: 'workoutEval' }]
+              : []),
+            /* TEMP-UPLOAD: END */
             { label: T('bot.menuCalc'), action: 'go', screen: 'calc.sex', patch: { calc: {} } },
             { label: T('bot.menuWorkouts'), action: 'go', screen: 'wo.goal', patch: { workout: {} } },
             { label: T('bot.menuPlans'), action: 'plans' },
@@ -978,6 +995,17 @@
       else saveState();
     }
 
+    /* TEMP-UPLOAD: START */
+    function appendWorkoutEval() {
+      const entry = { role: 'bot', text: '', upload: true };
+      state.history.push(entry);
+      if (state.history.length > MAX_HISTORY) state.history.splice(0, state.history.length - MAX_HISTORY);
+      renderMessage(entry);
+      scrollBottom();
+      saveState();
+    }
+    /* TEMP-UPLOAD: END */
+
     function showScreen(screen, patch, textOverride) {
       retirePendingInputs();
       if (patch) {
@@ -987,6 +1015,11 @@
       const prompt = promptFor(screen, state.data) || {};
       const text = textOverride !== undefined ? textOverride : prompt.text;
       if (text) appendMessage('bot', text, prompt.input);
+      /* TEMP-UPLOAD: START */
+      if (screen === 'workoutEval' && window.SS_UPLOAD && typeof window.SS_UPLOAD.render === 'function') {
+        appendWorkoutEval();
+      }
+      /* TEMP-UPLOAD: END */
       saveState();
       renderControls();
       scrollBottom();
@@ -1181,6 +1214,14 @@
     function onQuickClick(desc) {
       if (!desc || busy) return;
       const action = desc.action;
+      /* TEMP-UPLOAD: START */
+      if (action === 'workoutEval') {
+        if (window.SS_UPLOAD && typeof window.SS_UPLOAD.render === 'function') {
+          transition(desc.label, 'workoutEval');
+        }
+        return;
+      }
+      /* TEMP-UPLOAD: END */
       if (action === 'go') {
         transition(desc.label, desc.screen, desc.patch || null);
         return;

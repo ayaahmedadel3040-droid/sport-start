@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <!-- TEMP-UPLOAD: START (CSP additions for upload.js: Cloudinary upload + blob preview; revert when removing upload.js) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co https://api.cloudinary.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <!-- TEMP-UPLOAD: END -->
   <title>خطط التمارين | Sport Start</title>
   <meta name="description" content="ولّد خطة تمرين أسبوعية حسب هدفك ومستواك وعدد أيامك، مع مكتبة تمارين كاملة للأوزان والمنزل وتفاصيل المجموعات والتكرارات.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -227,6 +229,10 @@
   <script src="assets/js/bot-actions.js"></script>
   <script src="assets/js/navbar.js"></script>
   <script src="assets/js/chatbot.js"></script>
+  <!-- TEMP-UPLOAD: START -->
+  <!-- TEMP-UPLOAD: remove together with upload.js -->
+  <script src="./upload.js" defer></script>
+  <!-- TEMP-UPLOAD: END -->
   <script src="assets/js/workouts.js"></script>
   <script src="assets/js/save-plan.js"></script>
 </body>
